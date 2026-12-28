@@ -3804,7 +3804,21 @@
 
     // ==================== PWA ====================
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+      // Auto-update: check for a new version on load and reload once when it takes over.
+      let swReloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (swReloaded || sessionStorage.getItem('roplanner-sw-reloaded')) return;
+        swReloaded = true;
+        sessionStorage.setItem('roplanner-sw-reloaded', '1');
+        location.reload();
+      });
+      window.addEventListener('load', async () => {
+        try {
+          const reg = await navigator.serviceWorker.register('sw.js');
+          await reg.update();
+          setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
+        } catch (e) {}
+      });
     }
   </script>
 </body>

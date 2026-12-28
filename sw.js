@@ -1,5 +1,5 @@
 // Naikkan versi CACHE setiap kali ada berkas yang diubah, agar pengguna mendapat versi baru
-const CACHE = 'roplanner-65007761-extended-sync';
+const CACHE = 'roplanner-65007762-auto-update';
 const ASSETS = [
   "./",
   "icons/icon.svg",
@@ -20,8 +20,16 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   if (new URL(e.request.url).pathname.startsWith('/.netlify/')) return;
+  if (e.request.mode === 'navigate') {
+    e.respondWith(fetch(e.request).then(res => {
+      const copy = res.clone();
+      caches.open(CACHE).then(c => c.put('./index.html', copy));
+      return res;
+    }).catch(() => caches.match('./index.html')));
+    return;
+  }
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit =>
-    hit || fetch(e.request).catch(() => e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error())));
+    hit || fetch(e.request).catch(() => Response.error())));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
