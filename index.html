@@ -3641,7 +3641,18 @@
           .map(i => ({ id: i.id, title: i.title, type: i.type, category: i.category, date: i.date || today, time: i.time || '', done: !!i.done })),
         habits: state.habits.map(h => ({ title: h.title, bucket: h.bucket, done: (h.doneDates || []).includes(today) })),
         selfcare: state.selfcare.map(x => ({ title: x.title, bucket: x.bucket, done: (x.doneDates || []).includes(today) })),
-        supplements: state.supplements.map(x => ({ name: x.name, bucket: x.bucket, stock: x.stock, doseAmount: x.doseAmount, unit: x.unit, taken: (x.takenDates || []).includes(today) }))
+        supplements: state.supplements.map(x => ({ name: x.name, bucket: x.bucket, stock: x.stock, doseAmount: x.doseAmount, unit: x.unit, taken: (x.takenDates || []).includes(today) })),
+        upcomingItems: state.items
+          .filter(i => (i.date || today) > today)
+          .sort((a, b) => ((a.date || '') + (a.time || '')).localeCompare((b.date || '') + (b.time || '')))
+          .slice(0, 50)
+          .map(i => ({ id: i.id, title: i.title, type: i.type, category: i.category, date: i.date, time: i.time || '', done: !!i.done })),
+        visionCards: (state.visionCards || []).map(c => ({ title: c.title, desc: c.desc || '' })),
+        goals: (state.goals || []).map(g => ({
+          title: g.title || '', category: g.category || '', deadline: g.deadline || '',
+          progress: g.progress ?? null, whyNote: g.whyNote || '',
+          milestones: (g.milestones || []).map(m => ({ title: m.title || m.text || '', done: !!m.done }))
+        }))
       };
     }
     function formatOdeAgendaText() {
