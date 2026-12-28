@@ -1,0 +1,48 @@
+CARA MEMASANG ROPLANNER SEBAGAI APLIKASI
+
+PWA harus dibuka lewat alamat https. Membuka index.html langsung dari file manager tidak bisa dipasang.
+
+0. PENTING: jika sudah punya data di versi lama, buka versi lama > tombol backup > Ekspor JSON.
+1. Ekstrak zip ini.
+2. Unggah SELURUH isi folder ke hosting, misalnya:
+   - Netlify Drop (app.netlify.com/drop): tarik folder ke halaman tersebut.
+   - GitHub Pages: unggah isi folder ke repository, lalu Settings > Pages.
+3. Buka alamat https-nya:
+   - Android (Chrome): menu titik tiga > Instal aplikasi / Tambahkan ke layar utama.
+   - iPhone (Safari): tombol Bagikan > Tambah ke Layar Utama.
+   - Laptop (Chrome/Edge): ikon instal di kolom alamat.
+4. Impor file JSON dari langkah 0 lewat tombol backup.
+
+APK (opsional): masukkan alamat https ke pwabuilder.com lalu pilih paket Android.
+
+Setelah mengubah berkas, naikkan nama CACHE di sw.js (misalnya tambahkan -2).
+
+Catatan pengingat: alarm hanya berbunyi selama aplikasi masih terbuka atau aktif di latar belakang.
+Fitur suara (dikte) bergantung pada dukungan browser dan bisa memerlukan internet.
+
+PEMBARUAN 28 DESEMBER 2026
+- Checklist Health (Habits/Kebiasaan, Self-care/Perawatan Diri, Supplements/Suplemen)
+  sekarang tersimpan per tanggal dan otomatis kosong lagi setiap hari baru,
+  termasuk jika aplikasi tetap terbuka melewati tengah malam atau dibuka lagi
+  dari latar belakang. Riwayat tanggal sebelumnya tetap tersimpan di data.
+- Ikon aplikasi diganti dengan gambar kalender dan jam biru, termasuk ikon
+  192px, 512px, maskable, dan Apple touch icon.
+- Data lama yang masih memakai status done/taken otomatis dimigrasikan menjadi
+  status hari saat aplikasi pertama kali dibuka setelah pembaruan.
+
+PEMBARUAN KOREKSI 28 DESEMBER 2026 (2)
+1. Habit di Today dan Health memakai data tanggal yang sama persis, jadi selalu sinkron.
+2. Self-care (dan Habit/Suplemen) sekarang bisa diedit dan dihapus.
+3. Suplemen bisa diatur jumlah stok, jumlah konsumsi sekali waktu, dan satuannya;
+   stok otomatis berkurang saat dicentang dan kembali saat centang dibatalkan.
+4. Menu Fitness dihapus.
+5. Sub-goals bisa ditambahkan dengan tombol +add (tidak harus menekan Enter).
+6. Task, To-Do, Reminder, dan Event di Today digabung dalam satu daftar Agenda,
+   memakai data yang sama dengan menu Tasks dan Calendar.
+7. Quick Add Task/Reminder/Event digabung menjadi satu menu Agenda.
+8. Teks panjang di Catatan/Keep dan Vision Board membungkus ke bawah.
+9. Koneksi Ode: buka tombol backup > Hubungkan ke Ode > Buat Kode, kirim kodenya
+   ke Ode di chat Muse. Setelah deploy ke Netlify, agenda hari ini tersinkron
+   otomatis lewat netlify/functions/ode-sync.mjs (Netlify Blobs).
+   Catatan: unggah seluruh isi folder termasuk package.json, netlify.toml,
+   dan folder netlify/ agar fungsi sinkron ikut ter-deploy.

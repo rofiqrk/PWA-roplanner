@@ -1,0 +1,7 @@
+[build]
+  command = "echo RoPlanner static PWA"
+  publish = "."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
