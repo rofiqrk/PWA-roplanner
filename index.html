@@ -617,6 +617,12 @@
                   <span data-i18n="mealMenuTitle">Rencana Menu Hari Ini</span>
                 </h3>
                 <p id="meal-active-date-label" class="text-[11px] text-pebble-muted mt-0.5"></p>
+                <div class="flex items-center gap-1.5 mt-2">
+                  <button type="button" onclick="shiftMealPlanDate(-1)" class="px-2.5 py-1.5 rounded-xl bg-pebble-elevated border border-pebble-border text-xs font-bold">‹</button>
+                  <input type="date" id="meal-plan-date" onchange="setMealPlanDate(this.value)" class="px-2.5 py-1.5 rounded-xl bg-pebble-elevated border border-pebble-border text-xs font-semibold" />
+                  <button type="button" onclick="shiftMealPlanDate(1)" class="px-2.5 py-1.5 rounded-xl bg-pebble-elevated border border-pebble-border text-xs font-bold">›</button>
+                  <button type="button" onclick="setMealPlanDate(getLocalDateISO())" class="px-2.5 py-1.5 rounded-xl bg-pebble-elevated border border-pebble-border text-xs font-semibold">Hari ini</button>
+                </div>
               </div>
               <button type="button" onclick="saveCurrentMealToHistory()" class="px-3.5 py-2 rounded-2xl bg-pebble-accent text-white text-xs font-bold shadow-sm hover:opacity-90 flex items-center gap-1.5 shrink-0">
                 <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
@@ -1945,6 +1951,8 @@
         snack: ''
       },
       mealHistory: [],
+      mealPlans: {},
+      mealPlanDate: todayISO,
       goals: [],
       notes: [],
       voiceNotes: [],
@@ -1982,6 +1990,8 @@
         if (!Array.isArray(merged.mealHistory)) {
           merged.mealHistory = [];
         }
+        if (!merged.mealPlans || typeof merged.mealPlans !== 'object') merged.mealPlans = {};
+        if (!merged.mealPlanDate) merged.mealPlanDate = getLocalDateISO();
         // Checklist Health bersifat harian: status disimpan per tanggal lokal,
         // sehingga hari baru otomatis mulai dari kosong tanpa menghapus riwayat.
         const migrationDate = getLocalDateISO();
@@ -3309,7 +3319,11 @@
 
       // 3.2 Meals & Meal History (Menu & Riwayat Menu)
       const mealDateLbl = document.getElementById('meal-active-date-label');
-      if (mealDateLbl) mealDateLbl.textContent = formatReadableDate(getLocalDateISO());
+      const mealPlanDate = state.mealPlanDate || getLocalDateISO();
+      if (mealDateLbl) mealDateLbl.textContent = formatReadableDate(mealPlanDate) + (mealPlanDate === getLocalDateISO() ? '' : ' (rencana)');
+      const mealDateInput = document.getElementById('meal-plan-date');
+      if (mealDateInput && mealDateInput.value !== mealPlanDate) mealDateInput.value = mealPlanDate;
+      const activeMeals = getMealPlan(mealPlanDate);
 
       const mealContainer = document.getElementById('meal-menu-container');
       if (mealContainer) {
@@ -3322,7 +3336,7 @@
         mealContainer.innerHTML = mealKeys.map(m => `
           <div class="p-3.5 rounded-2xl bg-pebble-elevated/60 border border-pebble-border space-y-1.5">
             <label class="block text-[11px] font-bold text-pebble-accent">${m.label}</label>
-            <input type="text" value="${escapeHtml(state.meals[m.key] || '')}" onchange="updateMeal('${m.key}', this.value)"
+            <input type="text" value="${escapeHtml(activeMeals[m.key] || '')}" onchange="updateMeal('${m.key}', this.value)"
               class="w-full bg-transparent text-xs font-medium focus:outline-none" />
           </div>
         `).join('');
@@ -3410,16 +3424,38 @@
       state.groceries.unshift({ id: uid('g'), name, qty: $('grocery-qty-input').value.trim(), done: false });
       e.target.reset(); commit();
     }
-    function updateMeal(k, v) { state.meals[k] = v.trim(); saveState(); }
+    function getMealPlan(date) {
+      if (!state.mealPlans) state.mealPlans = {};
+      if (!state.mealPlans[date]) {
+        state.mealPlans[date] = date === getLocalDateISO()
+          ? { ...state.meals }
+          : { breakfast: '', lunch: '', dinner: '', snack: '' };
+      }
+      return state.mealPlans[date];
+    }
+    function setMealPlanDate(date) { if (!date) return; state.mealPlanDate = date; commit(); }
+    function shiftMealPlanDate(days) {
+      const d = new Date((state.mealPlanDate || getLocalDateISO()) + 'T00:00:00');
+      d.setDate(d.getDate() + days);
+      setMealPlanDate(getLocalDateISO(d));
+    }
+    function updateMeal(k, v) {
+      const date = state.mealPlanDate || getLocalDateISO();
+      getMealPlan(date)[k] = v.trim();
+      if (date === getLocalDateISO()) state.meals[k] = v.trim();
+      saveState();
+    }
     function saveCurrentMealToHistory() {
-      if (!Object.values(state.meals).some(Boolean)) return showToast(L('Isi menu dulu', 'Fill in a meal first'));
-      const date = getLocalDateISO();
-      state.mealHistory = [{ id: uid('m'), date, ...state.meals }, ...state.mealHistory.filter(m => m.date !== date)];
+      const date = state.mealPlanDate || getLocalDateISO();
+      const plan = getMealPlan(date);
+      if (!Object.values(plan).some(Boolean)) return showToast(L('Isi menu dulu', 'Fill in a meal first'));
+      state.mealHistory = [{ id: uid('m'), date, ...plan }, ...state.mealHistory.filter(m => m.date !== date)];
       commit(); showToast(t('mealSavedToast'), 'success');
     }
     function applyMealFromHistory(id) {
       const m = find('mealHistory', id);
-      ['breakfast', 'lunch', 'dinner', 'snack'].forEach(k => state.meals[k] = m[k] || '');
+      const date = state.mealPlanDate || getLocalDateISO();
+      ['breakfast', 'lunch', 'dinner', 'snack'].forEach(k => { getMealPlan(date)[k] = m[k] || ''; if (date === getLocalDateISO()) state.meals[k] = m[k] || ''; });
       commit(); showToast(t('mealAppliedToast'), 'success');
     }
     const deleteMealHistory = id => del('mealHistory', id);
@@ -3647,6 +3683,13 @@
           .sort((a, b) => ((a.date || '') + (a.time || '')).localeCompare((b.date || '') + (b.time || '')))
           .slice(0, 50)
           .map(i => ({ id: i.id, title: i.title, type: i.type, category: i.category, date: i.date, time: i.time || '', done: !!i.done })),
+        groceries: (state.groceries || []).map(g => ({ name: g.name, qty: g.qty || '', done: !!g.done })),
+        meals: (() => {
+          const plans = state.mealPlans || {};
+          const tomorrow = getLocalDateISO(new Date(Date.now() + 86400000));
+          const pick = d => plans[d] || (d === today ? state.meals : { breakfast: '', lunch: '', dinner: '', snack: '' });
+          return { today: pick(today), tomorrow: pick(tomorrow), tomorrowDate: tomorrow };
+        })(),
         visionCards: (state.visionCards || []).map(c => ({ title: c.title, desc: c.desc || '' })),
         goals: (state.goals || []).map(g => ({
           title: g.title || '', category: g.category || '', deadline: g.deadline || '',
