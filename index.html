@@ -610,21 +610,21 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <!-- Rencana Menu Hari Ini -->
           <div class="rounded-3xl bg-pebble-card border border-pebble-border p-5 shadow-sm space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div>
+            <div class="flex flex-col gap-3">
+              <div class="min-w-0">
                 <h3 class="font-bold text-base flex items-center gap-2">
                   <i data-lucide="utensils" class="w-4 h-4 text-pebble-sage"></i>
                   <span data-i18n="mealMenuTitle">Rencana Menu Hari Ini</span>
                 </h3>
                 <p id="meal-active-date-label" class="text-[11px] text-pebble-muted mt-0.5"></p>
-                <div class="flex items-center gap-1.5 mt-2">
+                <div class="flex flex-wrap items-center gap-1.5 mt-2">
                   <button type="button" onclick="shiftMealPlanDate(-1)" class="px-2.5 py-1.5 rounded-xl bg-pebble-elevated border border-pebble-border text-xs font-bold">‹</button>
-                  <input type="date" id="meal-plan-date" onchange="setMealPlanDate(this.value)" class="px-2.5 py-1.5 rounded-xl bg-pebble-elevated border border-pebble-border text-xs font-semibold" />
+                  <input type="date" id="meal-plan-date" onchange="setMealPlanDate(this.value)" class="flex-1 min-w-[130px] px-2.5 py-1.5 rounded-xl bg-pebble-elevated border border-pebble-border text-xs font-semibold" />
                   <button type="button" onclick="shiftMealPlanDate(1)" class="px-2.5 py-1.5 rounded-xl bg-pebble-elevated border border-pebble-border text-xs font-bold">›</button>
-                  <button type="button" onclick="setMealPlanDate(getLocalDateISO())" class="px-2.5 py-1.5 rounded-xl bg-pebble-elevated border border-pebble-border text-xs font-semibold">Hari ini</button>
+                  <button type="button" onclick="setMealPlanDate(getLocalDateISO())" class="px-2.5 py-1.5 rounded-xl bg-pebble-elevated border border-pebble-border text-xs font-semibold whitespace-nowrap">Hari ini</button>
                 </div>
               </div>
-              <button type="button" onclick="saveCurrentMealToHistory()" class="px-3.5 py-2 rounded-2xl bg-pebble-accent text-white text-xs font-bold shadow-sm hover:opacity-90 flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="saveCurrentMealToHistory()" class="self-start px-3 py-1.5 rounded-xl bg-pebble-accent text-white text-[11px] font-bold shadow-sm hover:opacity-90 inline-flex items-center gap-1.5 whitespace-nowrap">
                 <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
                 <span data-i18n="saveMealHistoryBtn">Simpan Riwayat</span>
               </button>
