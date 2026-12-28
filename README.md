@@ -17,6 +17,7 @@ tugas, kebiasaan, self-care, suplemen, target, dan catatan harian.
 Unggah seluruh isi folder ini ke Netlify. Lihat `PANDUAN.txt` untuk langkah
 memasang sebagai aplikasi di Android, iPhone, dan laptop.
 
-Catatan: ikon PNG dan font WOFF2 adalah file biner yang tidak ikut dalam
-unggahan awal ini; tambahkan folder `icons/` dan `vendor/fonts/` dari paket
-ZIP RoPlanner agar ikon aplikasi dan font offline lengkap.
+Ikon PNG dan font WOFF2 disimpan sebagai teks base64 di `assets-base64/`.
+Workflow GitHub Actions memulihkannya menjadi file biner di `icons/` dan
+`vendor/fonts/`, lalu men-deploy aplikasi ke GitHub Pages:
+https://rofiqrk.github.io/PWA-roplanner/
