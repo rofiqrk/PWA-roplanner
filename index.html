@@ -1105,11 +1105,12 @@
           </p>
         </div>
         <div class="flex gap-2">
-          <input id="ode-sync-code" readonly placeholder="Belum ada kode pasangan" class="flex-1 min-w-0 px-3 py-2.5 rounded-2xl bg-pebble-card border border-pebble-border text-xs font-mono" />
+          <input id="ode-sync-code" placeholder="Belum ada kode pasangan" class="flex-1 min-w-0 px-3 py-2.5 rounded-2xl bg-pebble-card border border-pebble-border text-xs font-mono" />
           <button type="button" onclick="generateOdeSyncCode()" class="px-3 py-2.5 rounded-2xl bg-pebble-accent text-white text-xs font-bold shrink-0">Buat Kode</button>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="copyOdeSyncCode()" class="py-2.5 px-3 rounded-2xl bg-pebble-card border border-pebble-border text-xs font-bold">Salin Kode</button>
+          <button type="button" onclick="saveOdeSyncCodeFromInput()" class="py-2.5 px-3 rounded-2xl bg-pebble-card border border-pebble-border text-xs font-bold">Pakai Kode Ini</button>
           <button type="button" onclick="syncAgendaToOde(true)" class="py-2.5 px-3 rounded-2xl bg-pebble-card border border-pebble-border text-xs font-bold">Sinkron Sekarang</button>
           <button type="button" onclick="shareOdeSummary()" class="py-2.5 px-3 rounded-2xl bg-pebble-card border border-pebble-border text-xs font-bold">Bagikan Ringkasan Hari Ini</button>
           <button type="button" onclick="downloadOdeIcs()" class="py-2.5 px-3 rounded-2xl bg-pebble-card border border-pebble-border text-xs font-bold">Unduh Kalender (.ics)</button>
@@ -3614,6 +3615,14 @@
       showToast('Kode pasangan dibuat. Kirim kode ini ke Ode di chat Muse.', 'success');
       syncAgendaToOde(true);
       return code;
+    }
+    function saveOdeSyncCodeFromInput() {
+      const code = ($('ode-sync-code')?.value || '').trim();
+      if (!/^ode-[a-f0-9]{36}$/.test(code)) return showToast('Format kode pasangan tidak valid');
+      state.odeSyncCode = code;
+      saveState();
+      showToast('Kode pasangan disimpan', 'success');
+      syncAgendaToOde(true);
     }
     async function copyOdeSyncCode() {
       const code = ensureOdeSyncCode();
