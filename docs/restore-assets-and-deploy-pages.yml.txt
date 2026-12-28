@@ -1,0 +1,72 @@
+name: Restore binary assets and deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Restore icons and fonts from base64
+        run: |
+          set -euo pipefail
+          mkdir -p icons vendor/fonts
+          for f in assets-base64/icons/*.png.b64; do
+            base64 -d "$f" > "icons/$(basename "$f" .b64)"
+          done
+          for f in assets-base64/vendor/fonts/*.woff2.b64; do
+            base64 -d "$f" > "vendor/fonts/$(basename "$f" .b64)"
+          done
+          ls -lh icons vendor/fonts
+
+      - name: Commit restored binary assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add icons vendor/fonts
+          if git diff --cached --quiet; then
+            echo "Binary assets already up to date."
+          else
+            git commit -m "Restore PWA icons and fonts"
+            git push
+          fi
+
+      - name: Stage site files
+        run: |
+          mkdir -p _site/vendor _site/icons _site/netlify/functions
+          cp index.html manifest.webmanifest sw.js PANDUAN.txt README.md package.json netlify.toml _site/
+          cp vendor/app.css vendor/lucide.min.js _site/vendor/
+          cp -r vendor/fonts _site/vendor/
+          cp icons/*.png _site/icons/
+          cp netlify/functions/ode-sync.mjs _site/netlify/functions/
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -17,7 +17,14 @@ tugas, kebiasaan, self-care, suplemen, target, dan catatan harian.
 Unggah seluruh isi folder ini ke Netlify. Lihat `PANDUAN.txt` untuk langkah
 memasang sebagai aplikasi di Android, iPhone, dan laptop.
 
-Ikon PNG dan font WOFF2 disimpan sebagai teks base64 di `assets-base64/`.
-Workflow GitHub Actions memulihkannya menjadi file biner di `icons/` dan
-`vendor/fonts/`, lalu men-deploy aplikasi ke GitHub Pages:
+Font WOFF2 tertanam sebagai data URI di `vendor/app.css` dan ikon tertanam
+di `icons/icon.svg`, jadi aplikasi lengkap tanpa file biner terpisah.
+File PNG/WOFF2 asli juga disimpan sebagai teks base64 di `assets-base64/`;
+workflow di `docs/restore-assets-and-deploy-pages.yml.txt` dapat dipindah
+manual ke `.github/workflows/` untuk memulihkan file biner aslinya.
+
+## GitHub Pages
+
+Settings > Pages > Build and deployment > Source: Deploy from a branch,
+Branch: `main`, folder: `/ (root)`. Link aplikasi:
 https://rofiqrk.github.io/PWA-roplanner/
