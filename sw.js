@@ -1,5 +1,5 @@
 // Naikkan versi CACHE setiap kali ada berkas yang diubah, agar pengguna mendapat versi baru
-const CACHE = 'roplanner-65007757-github-pages';
+const CACHE = 'roplanner-65007760-github-sync';
 const ASSETS = [
   "./",
   "icons/icon.svg",

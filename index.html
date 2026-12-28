@@ -3687,7 +3687,10 @@
         return false;
       }
       try {
-        const res = await fetch('/.netlify/functions/ode-sync', {
+        const endpoint = location.hostname.endsWith('.netlify.app')
+          ? '/.netlify/functions/ode-sync'
+          : 'https://euphonious-biscochitos-cf1a62.netlify.app/.netlify/functions/ode-sync';
+        const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ code: state.odeSyncCode, agenda: buildOdeAgendaPayload() })
