@@ -46,3 +46,15 @@ PEMBARUAN KOREKSI 28 DESEMBER 2026 (2)
    otomatis lewat netlify/functions/ode-sync.mjs (Netlify Blobs).
    Catatan: unggah seluruh isi folder termasuk package.json, netlify.toml,
    dan folder netlify/ agar fungsi sinkron ikut ter-deploy.
+
+PEMBARUAN 29 DESEMBER 2026
+- Tugas/agenda sekarang boleh punya tenggat opsional (tanggal dan jam) yang bisa
+  diisi saat tambah tugas (Tambah Cepat, form Tugas, form Kerja) maupun saat
+  edit tugas (tombol pensil pada baris tugas), dan bisa dikosongkan lagi.
+- Baris tugas menampilkan label tenggat; tugas belum selesai yang sudah lewat
+  tenggat ditandai merah "Lewat tenggat" dan diurutkan paling atas, disusul
+  tenggat terdekat. Tugas selesai tidak lagi ditandai lewat.
+- Payload sinkron ke Ode menyertakan tenggat tiap tugas plus daftar
+  deadlineTasks berisi semua tugas bertenggat yang belum selesai, termasuk
+  yang sudah lewat tenggat, untuk pengingat harian.
+- Data lama tanpa field deadline tetap terbaca; localStorage key tidak berubah.

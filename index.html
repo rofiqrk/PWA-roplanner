@@ -372,6 +372,9 @@
             <input type="date" id="inline-task-date" class="sm:col-span-2 px-3 py-2.5 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs font-mono focus:outline-none" />
             <input type="time" step="1" id="inline-task-time" class="sm:col-span-2 px-3 py-2.5 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs font-mono focus:outline-none" />
             <button type="submit" class="sm:col-span-1 px-4 py-2.5 rounded-2xl bg-pebble-accent text-white text-xs font-bold hover:opacity-90">+</button>
+            <label class="sm:col-span-3 flex items-center gap-2 text-[11px] font-semibold text-pebble-muted"><span data-i18n="deadlineLabel">Tenggat (opsional)</span></label>
+            <input type="datetime-local" id="inline-task-deadline" class="sm:col-span-4 px-3 py-2.5 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs font-mono focus:outline-none" />
+            <button type="button" onclick="document.getElementById('inline-task-deadline').value=''" class="sm:col-span-2 px-3 py-2.5 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs font-bold" data-i18n="clearDeadlineBtn">Kosongkan</button>
           </form>
 
           <div id="tasks-full-list" class="space-y-2.5 pt-1"></div>
@@ -435,6 +438,7 @@
               <option value="medium" selected data-i18n="prioMedium">Sedang</option>
               <option value="low" data-i18n="prioLow">Rendah</option>
             </select>
+            <input type="datetime-local" id="work-task-deadline" title="Tenggat (opsional)" class="sm:w-52 px-3 py-2.5 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs font-mono focus:outline-none" />
             <button type="submit" class="px-5 py-2.5 rounded-2xl bg-pebble-accent text-white text-xs font-bold shrink-0" data-i18n="addBtn">Tambah</button>
           </form>
 
@@ -876,6 +880,13 @@
               </div>
               <input type="time" step="1" id="qa-time" class="w-full px-3 py-2 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs font-mono" />
             </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-medium text-pebble-muted" data-i18n="deadlineLabel">Tenggat (opsional)</label>
+              <button type="button" onclick="document.getElementById('qa-deadline').value=''" class="text-[11px] font-bold text-pebble-accent hover:underline" data-i18n="clearDeadlineBtn">Kosongkan</button>
+            </div>
+            <input type="datetime-local" id="qa-deadline" class="w-full px-3 py-2 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs font-mono" />
           </div>
           <div>
             <label class="block text-xs font-medium text-pebble-muted mb-1" data-i18n="categoryLabel">Kategori</label>
@@ -1358,6 +1369,10 @@
         dateLabel: 'Tanggal',
         timeSecLabel: 'Waktu (Detik)',
         categoryLabel: 'Kategori',
+        deadlineLabel: 'Tenggat (opsional)',
+        deadlineWord: 'Tenggat',
+        overdueWord: 'Lewat tenggat',
+        clearDeadlineBtn: 'Kosongkan',
         noteContentLabel: 'Isi Catatan',
         checklistLabel: 'Daftar Checklist (pisahkan dengan koma, opsional)',
         colorLabel: 'Warna:',
@@ -1550,6 +1565,10 @@
         dateLabel: 'Date',
         timeSecLabel: 'Time (Seconds)',
         categoryLabel: 'Category',
+        deadlineLabel: 'Deadline (optional)',
+        deadlineWord: 'Deadline',
+        overdueWord: 'Overdue',
+        clearDeadlineBtn: 'Clear',
         noteContentLabel: 'Note Body',
         checklistLabel: 'Checklist items (comma separated, optional)',
         colorLabel: 'Color:',
@@ -1992,6 +2011,11 @@
         }
         if (!merged.mealPlans || typeof merged.mealPlans !== 'object') merged.mealPlans = {};
         if (!merged.mealPlanDate) merged.mealPlanDate = getLocalDateISO();
+        // Tenggat tugas bersifat opsional: data lama tanpa field deadline tetap terbaca.
+        merged.items = (Array.isArray(merged.items) ? merged.items : []).map(i => ({
+          ...i,
+          deadline: typeof i.deadline === 'string' ? i.deadline : ''
+        }));
         // Checklist Health bersifat harian: status disimpan per tanggal lokal,
         // sehingga hari baru otomatis mulai dari kosong tanpa menghapus riwayat.
         const migrationDate = getLocalDateISO();
@@ -2333,6 +2357,33 @@
       return `${dayName}, ${d} ${monthName} ${y}`;
     }
 
+    // --- Tenggat tugas (opsional): '' atau 'YYYY-MM-DD' atau 'YYYY-MM-DDTHH:MM' ---
+    function deadlineMoment(item) {
+      if (!item || !item.deadline) return null;
+      const d = new Date(item.deadline.length === 10 ? item.deadline + 'T23:59:59' : item.deadline);
+      return isNaN(d) ? null : d;
+    }
+    function isOverdue(item) {
+      const d = deadlineMoment(item);
+      return !!d && !item.done && d.getTime() < Date.now();
+    }
+    function deadlineChip(item) {
+      const d = deadlineMoment(item);
+      if (!d) return '';
+      const months = state.lang === 'en' ? BULAN_EN : BULAN_ID;
+      const when = `${d.getDate()} ${months[d.getMonth()].slice(0, 3)}` +
+        (item.deadline.length > 10 ? ` ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '');
+      if (isOverdue(item)) return ` <span class="px-2 py-0.5 rounded-full bg-red-500/15 text-red-500 font-bold">${t('overdueWord')} ${when}</span>`;
+      const soon = !item.done && d.getTime() - Date.now() < 48 * 3600 * 1000;
+      return ` <span class="px-2 py-0.5 rounded-full ${soon ? 'bg-amber-500/15 text-amber-600 font-bold' : 'bg-pebble-card'}">${t('deadlineWord')} ${when}</span>`;
+    }
+    function deadlineSort(a, b) {
+      // Belum selesai dulu; yang lewat tenggat paling atas, lalu tenggat terdekat.
+      const rank = x => x.done ? 3 : isOverdue(x) ? 0 : deadlineMoment(x) ? 1 : 2;
+      return (rank(a) - rank(b)) ||
+        String(a.deadline || '9999').localeCompare(String(b.deadline || '9999'));
+    }
+
     function renderTodayDashboard() {
       const selDate = state.selectedDate || getLocalDateISO();
       const dateSub = document.getElementById('today-date-subtitle');
@@ -2394,7 +2445,7 @@
       if (agendaEl) {
         const typeLabel = { task: 'TUGAS', reminder: 'PENGINGAT', event: 'JADWAL' };
         const sortedItems = [...dayItems].sort((a, b) =>
-          (a.done - b.done) || (a.time || '99:99').localeCompare(b.time || '99:99'));
+          deadlineSort(a, b) || (a.time || '99:99').localeCompare(b.time || '99:99'));
         const itemRows = sortedItems.map(item => `
             <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-pebble-elevated/60 border border-pebble-border">
               <div class="flex items-center gap-3 min-w-0">
@@ -2403,10 +2454,13 @@
                 </button>
                 <div class="min-w-0">
                   <p class="text-xs font-semibold wrap-long ${item.done ? 'line-through text-pebble-muted' : ''}">${escapeHtml(item.title)}</p>
-                  <span class="text-[10px] text-pebble-muted uppercase">${typeLabel[item.type] || 'AGENDA'} • ${escapeHtml(item.category || 'personal')}${item.time ? ' • ' + item.time : ''}</span>
+                  <span class="text-[10px] text-pebble-muted uppercase">${typeLabel[item.type] || 'AGENDA'} • ${escapeHtml(item.category || 'personal')}${item.time ? ' • ' + item.time : ''}</span>${deadlineChip(item)}
                 </div>
               </div>
-              <button onclick="deleteItem('${item.id}')" class="text-pebble-muted hover:text-red-400 text-xs px-1.5">✕</button>
+              <span class="flex items-center shrink-0">
+                <button onclick="openEditItemModal('${item.id}')" class="text-pebble-muted hover:text-pebble-accent text-xs px-1.5" title="Edit">✎</button>
+                <button onclick="deleteItem('${item.id}')" class="text-pebble-muted hover:text-red-400 text-xs px-1.5">✕</button>
+              </span>
             </div>
           `).join('');
         const habitRows = state.habits.map(h => {
@@ -2616,6 +2670,7 @@
         return;
       }
 
+      filtered.sort(deadlineSort);
       listEl.innerHTML = filtered.map(item => `
         <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-pebble-elevated/60 border border-pebble-border">
           <div class="flex items-center gap-3 min-w-0">
@@ -2628,10 +2683,14 @@
                 <span class="px-2 py-0.5 rounded-full bg-pebble-card">${item.category}</span>
                 <span class="font-mono">${item.date || todayISO}</span>
                 ${item.time ? `<span class="font-mono text-pebble-accent">⏰ ${item.time}</span>` : ''}
+                ${deadlineChip(item)}
               </div>
             </div>
           </div>
-          <button onclick="deleteItem('${item.id}')" class="p-1.5 rounded-xl text-pebble-muted hover:text-red-400">✕</button>
+          <span class="flex items-center shrink-0">
+            <button onclick="openEditItemModal('${item.id}')" class="p-1.5 rounded-xl text-pebble-muted hover:text-pebble-accent" title="Edit">✎</button>
+            <button onclick="deleteItem('${item.id}')" class="p-1.5 rounded-xl text-pebble-muted hover:text-red-400">✕</button>
+          </span>
         </div>
       `).join('');
     }
@@ -2642,6 +2701,7 @@
       const catInp = document.getElementById('inline-task-cat');
       const dateInp = document.getElementById('inline-task-date');
       const timeInp = document.getElementById('inline-task-time');
+      const deadlineInp = document.getElementById('inline-task-deadline');
       if (!titleInp.value.trim()) return;
 
       let timeVal = timeInp.value || '';
@@ -2655,12 +2715,14 @@
         date: dateInp.value || getLocalDateISO(),
         time: timeVal,
         priority: 'medium',
+        deadline: deadlineInp ? deadlineInp.value : '',
         done: false,
         reminded: false
       });
 
       titleInp.value = '';
       timeInp.value = '';
+      if (deadlineInp) deadlineInp.value = '';
       saveState();
       renderAll();
     }
@@ -2750,10 +2812,13 @@
                 </button>
                 <div class="min-w-0">
                   <p class="text-xs font-semibold truncate ${it.done ? 'line-through text-pebble-muted' : ''}">${escapeHtml(it.title)}</p>
-                  <p class="text-[11px] font-mono text-pebble-accent">${it.time || it.type}</p>
+                  <p class="text-[11px] font-mono text-pebble-accent">${it.time || it.type}${deadlineChip(it)}</p>
                 </div>
               </div>
-              <button onclick="deleteItem('${it.id}')" class="text-pebble-muted hover:text-red-400 text-xs">✕</button>
+              <span class="flex items-center shrink-0">
+                <button onclick="openEditItemModal('${it.id}')" class="text-pebble-muted hover:text-pebble-accent text-xs px-1" title="Edit">✎</button>
+                <button onclick="deleteItem('${it.id}')" class="text-pebble-muted hover:text-red-400 text-xs">✕</button>
+              </span>
             </div>
           `).join('');
         }
@@ -2799,6 +2864,7 @@
         return;
       }
 
+      workItems.sort(deadlineSort);
       listEl.innerHTML = workItems.map(w => `
         <div class="flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-pebble-elevated/60 border border-pebble-border">
           <div class="flex items-center gap-3 min-w-0">
@@ -2807,10 +2873,13 @@
             </button>
             <div class="min-w-0">
               <p class="text-xs sm:text-sm font-semibold truncate ${w.done ? 'line-through text-pebble-muted' : ''}">${escapeHtml(w.title)}</p>
-              <span class="text-[10px] font-mono text-pebble-muted">${w.date || todayISO} • ${w.priority || 'medium'}</span>
+              <span class="text-[10px] font-mono text-pebble-muted">${w.date || todayISO} • ${w.priority || 'medium'}</span>${deadlineChip(w)}
             </div>
           </div>
-          <button onclick="deleteItem('${w.id}')" class="text-pebble-muted hover:text-red-400 text-xs px-2">✕</button>
+          <span class="flex items-center shrink-0">
+            <button onclick="openEditItemModal('${w.id}')" class="text-pebble-muted hover:text-pebble-accent text-xs px-1" title="Edit">✎</button>
+            <button onclick="deleteItem('${w.id}')" class="text-pebble-muted hover:text-red-400 text-xs px-2">✕</button>
+          </span>
         </div>
       `).join('');
     }
@@ -2828,10 +2897,12 @@
         date: state.selectedDate || getLocalDateISO(),
         time: '',
         priority: prio.value,
+        deadline: document.getElementById('work-task-deadline')?.value || '',
         done: false,
         reminded: false
       });
       inp.value = '';
+      const wdl = document.getElementById('work-task-deadline'); if (wdl) wdl.value = '';
       saveState();
       renderAll();
     }
@@ -3531,7 +3602,7 @@
     }
 
     // ==================== TAMBAH CEPAT & PROFIL ====================
-    let qaType = 'agenda', qaColor = 'default';
+    let qaType = 'agenda', qaColor = 'default', qaEditId = null;
     const mark = (sel, attr, val) => document.querySelectorAll(sel).forEach(b => b.style.outline = b.dataset[attr] === val ? '2px solid var(--accent)' : 'none');
     function setQuickAddType(type) {
       // Task, Reminder, and Event are one unified Agenda entry now.
@@ -3542,9 +3613,21 @@
     }
     function selectQuickNoteColor(c) { qaColor = c; mark('[data-ncolor]', 'ncolor', c); }
     function openQuickAddModal(type = 'agenda') {
-      ['qa-title', 'qa-time', 'qa-note-body', 'qa-note-checklist'].forEach(id => $(id).value = '');
+      qaEditId = null;
+      ['qa-title', 'qa-time', 'qa-deadline', 'qa-note-body', 'qa-note-checklist'].forEach(id => $(id).value = '');
       $('qa-date').value = state.selectedDate || getLocalDateISO();
       setQuickAddType(type); selectQuickNoteColor('default'); show('quick-add-modal', true);
+    }
+    function openEditItemModal(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      qaEditId = id;
+      $('qa-title').value = item.title || '';
+      $('qa-date').value = item.date || getLocalDateISO();
+      $('qa-time').value = item.time || '';
+      $('qa-deadline').value = item.deadline && item.deadline.length > 10 ? item.deadline : (item.deadline ? item.deadline + 'T23:59' : '');
+      $('qa-category').value = item.category || 'personal';
+      setQuickAddType('agenda'); show('quick-add-modal', true);
     }
     const closeQuickAddModal = () => show('quick-add-modal', false);
     function setQuickAdd10MinShortcut() { const d = new Date(Date.now() + 6e5); $('qa-date').value = getLocalDateISO(d); $('qa-time').value = formatTimeHMS(d); }
@@ -3554,12 +3637,25 @@
       if (!title) return;
       if (qaType === 'note') state.notes.unshift({ id: uid('n'), title, body: $('qa-note-body').value, color: qaColor, pinned: false,
         checklist: $('qa-note-checklist').value.split(',').map(s => s.trim()).filter(Boolean).map(text => ({ text, done: false })) });
-      else addItem('task', title, $('qa-date').value, $('qa-time').value, $('qa-category').value);
+      else if (qaEditId) {
+        const item = state.items.find(i => i.id === qaEditId);
+        if (item) {
+          let timeVal = $('qa-time').value;
+          if (timeVal && timeVal.length === 5) timeVal += ':00';
+          item.title = title;
+          item.date = $('qa-date').value || item.date;
+          item.time = timeVal;
+          item.category = $('qa-category').value;
+          item.deadline = $('qa-deadline').value; // kosong = tenggat dihapus
+        }
+        qaEditId = null;
+      }
+      else addItem('task', title, $('qa-date').value, $('qa-time').value, $('qa-category').value, $('qa-deadline').value);
       closeQuickAddModal(); commit();
     }
-    function addItem(type, title, date, time, category = 'personal') {
+    function addItem(type, title, date, time, category = 'personal', deadline = '') {
       if (time && time.length === 5) time += ':00';
-      state.items.unshift({ id: uid(type), type, title, category, date: date || getLocalDateISO(), time, priority: 'medium', done: false, reminded: false });
+      state.items.unshift({ id: uid(type), type, title, category, date: date || getLocalDateISO(), time, priority: 'medium', deadline: deadline || '', done: false, reminded: false });
     }
     let draft;
     function renderPickers() {
@@ -3674,7 +3770,7 @@
         updatedAt: new Date().toISOString(),
         items: state.items
           .filter(i => (i.date || today) === today)
-          .map(i => ({ id: i.id, title: i.title, type: i.type, category: i.category, date: i.date || today, time: i.time || '', done: !!i.done })),
+          .map(i => ({ id: i.id, title: i.title, type: i.type, category: i.category, date: i.date || today, time: i.time || '', deadline: i.deadline || '', overdue: isOverdue(i), done: !!i.done })),
         habits: state.habits.map(h => ({ title: h.title, bucket: h.bucket, done: (h.doneDates || []).includes(today) })),
         selfcare: state.selfcare.map(x => ({ title: x.title, bucket: x.bucket, done: (x.doneDates || []).includes(today) })),
         supplements: state.supplements.map(x => ({ name: x.name, bucket: x.bucket, stock: x.stock, doseAmount: x.doseAmount, unit: x.unit, taken: (x.takenDates || []).includes(today) })),
@@ -3682,7 +3778,17 @@
           .filter(i => (i.date || today) > today)
           .sort((a, b) => ((a.date || '') + (a.time || '')).localeCompare((b.date || '') + (b.time || '')))
           .slice(0, 50)
-          .map(i => ({ id: i.id, title: i.title, type: i.type, category: i.category, date: i.date, time: i.time || '', done: !!i.done })),
+          .map(i => ({ id: i.id, title: i.title, type: i.type, category: i.category, date: i.date, time: i.time || '', deadline: i.deadline || '', overdue: isOverdue(i), done: !!i.done })),
+        // Semua tugas bertenggat yang belum selesai, termasuk yang sudah lewat
+        // tenggat, agar Ode bisa mengingatkan setiap hari sampai selesai.
+        deadlineTasks: state.items
+          .filter(i => i.deadline && !i.done)
+          .sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)))
+          .map(i => ({
+            id: i.id, title: i.title, type: i.type, category: i.category,
+            date: i.date || today, time: i.time || '', deadline: i.deadline,
+            overdue: isOverdue(i), done: false
+          })),
         groceries: (state.groceries || []).map(g => ({ name: g.name, qty: g.qty || '', done: !!g.done })),
         meals: (() => {
           const plans = state.mealPlans || {};
@@ -3708,6 +3814,10 @@
         ...a.selfcare.filter(h => !h.done).map(h => 'Self-care: ' + h.title),
         ...a.supplements.filter(h => !h.taken).map(h => 'Suplemen: ' + h.name)
       ];
+      if (a.deadlineTasks && a.deadlineTasks.length) {
+        lines.push('', 'Tugas bertenggat belum selesai:');
+        a.deadlineTasks.forEach(i => lines.push(`⬜ ${i.title} — tenggat ${i.deadline.replace('T', ' ')}${i.overdue ? ' (LEWAT TENGGAT)' : ''}`));
+      }
       if (pendingHealth.length) lines.push('', 'Belum selesai:', ...pendingHealth.map(x => '⬜ ' + x));
       return lines.join('\n');
     }
