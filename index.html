@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="icons/icon.svg" />
   <title>RoPlanner — Precision Life Planner</title>
 
-  <script src="vendor/lucide.min.js"></script>
+  <script defer src="vendor/lucide.min.js"></script>
 
   <style>
     :root {
@@ -101,7 +101,6 @@
       animation: softPulse 1.6s infinite ease-in-out;
     }
     header { padding-top: env(safe-area-inset-top); }
-    body > nav { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)) !important; }
     /* ==================== HALAMAN TUGAS ==================== */
     .tk-summary { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
     .tk-summary .is-alert { color: #ef4444; font-weight: 700; }
@@ -154,10 +153,8 @@
       .tk-row:hover { border-color: var(--accent); box-shadow: 0 6px 18px rgba(0, 0, 0, .14); }
       .tk-btn:hover { border-color: var(--accent); }
     }
-    .tk-check, .tk-act { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 10px; transition: color .2s, background-color .2s, transform .12s; }
-    .tk-check:active, .tk-act:active { transform: scale(.85); }
-    .tk-act:hover { color: var(--accent); background: var(--accent-soft); }
-    .tk-act.tk-del:hover { color: #ef4444; background: rgba(239, 68, 68, .12); }
+    .tk-check { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 10px; transition: color .2s, background-color .2s, transform .12s; }
+    .tk-check:active { transform: scale(.85); }
     .tk-box { position: relative; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--muted); transition: background-color .25s, border-color .25s; }
     .tk-box svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 18; stroke-dashoffset: 18; transition: stroke-dashoffset .3s ease .05s; }
     .is-done .tk-box { background: var(--sage); border-color: var(--sage); }
@@ -166,7 +163,7 @@
     .is-popping .tk-box::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--sage); animation: tkRing .45s ease-out forwards; }
     @keyframes tkPop { 40% { transform: scale(1.25); } 70% { transform: scale(.95); } }
     @keyframes tkRing { from { transform: scale(.7); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
-    .tk-body { flex: 1; min-width: 0; padding-top: 8px; }
+    .tk-body { flex: 1; min-width: 0; padding: 8px 8px 0 0; }
     .tk-title { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
     .tk-title span { background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0% 1.5px; transition: background-size .4s ease, color .3s; }
     .is-done .tk-title span { color: var(--muted); background-size: 100% 1.5px; }
@@ -174,10 +171,6 @@
     .tk-meta span { display: inline-flex; align-items: center; gap: 4px; }
     .tk-meta svg { width: 12px; height: 12px; }
     .tk-meta .tk-time { font-family: 'JetBrains Mono', monospace; color: var(--accent); }
-    .tk-meta .text-red-500 { color: #ef4444; }
-    .tk-meta .text-amber-600 { color: #d97706; background: rgba(245, 158, 11, .15); }
-    .tk-actions { display: flex; flex: none; }
-    .tk-actions svg { width: 15px; height: 15px; }
     .tk-row.is-new { animation: tkFlash 1.4s ease; }
     @keyframes tkFlash { 0%, 35% { background-color: var(--accent-soft); border-color: var(--accent); } }
     .tk-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 36px 16px; text-align: center; font-size: 12px; color: var(--muted); }
@@ -185,10 +178,77 @@
     @media (prefers-reduced-motion: reduce) {
       #subview-day-tasks, #subview-day-tasks *, #subview-day-tasks *::after { animation: none !important; transition: none !important; }
     }
+    .tk-row.is-square .tk-box { border-radius: 7px; }
+    .tk-row.is-square.is-done .tk-box { background: #a855f7; border-color: #a855f7; }
+    .tk-habit { color: #a855f7; font-weight: 600; }
+
+    .dl-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; line-height: 1.5; white-space: nowrap; background: var(--card); color: var(--muted); }
+    .dl-chip.is-soon { background: rgba(245, 158, 11, .15); color: #d97706; }
+    .dl-chip.is-late { background: rgba(239, 68, 68, .15); color: #ef4444; }
+
+    /* Geser baris: kanan = edit, kiri = hapus */
+    [data-sw] { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+    [data-sw] input, [data-sw] textarea { -webkit-user-select: text; user-select: text; }
+    [data-sw]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .sw-hint { margin: 10px 0 0; text-align: center; font-size: 11px; color: var(--muted); }
+    .sw-reveal { position: fixed; z-index: 25; display: flex; align-items: center; justify-content: center; gap: 6px; overflow: hidden; white-space: nowrap; border-radius: 16px; font-size: 12px; font-weight: 700; color: #fff; pointer-events: none; opacity: .65; transition: opacity .15s; }
+    .sw-reveal svg { width: 18px; height: 18px; flex: none; }
+    .sw-reveal.is-edit { background: var(--accent); }
+    .sw-reveal.is-del { background: #ef4444; }
+    .sw-reveal.is-armed { opacity: 1; }
+    .undo-btn { margin-left: 8px; border: 0; background: none; padding: 4px 6px; font: 800 12px 'Inter', system-ui, sans-serif; color: var(--accent); cursor: pointer; }
+
+    /* Skeleton loading */
+    @keyframes skShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    .sk, .sk-on::after { background: linear-gradient(100deg, var(--card) 30%, var(--elevated) 50%, var(--card) 70%) 0 0 / 200% 100%; animation: skShimmer 1.1s linear infinite; }
+    #sk-boot { position: fixed; inset: 0; z-index: 70; overflow: hidden; background: var(--bg); padding: calc(14px + env(safe-area-inset-top)) 16px 0; transition: opacity .25s; animation: skFailsafe 0s 6s forwards; }
+    #sk-boot.is-out { opacity: 0; pointer-events: none; }
+    #sk-boot > div { max-width: 64rem; margin: 0 auto; }
+    #sk-boot .sk { border-radius: 20px; margin-bottom: 14px; }
+    @keyframes skFailsafe { to { visibility: hidden; } }
+    .sk-on { position: relative; min-height: 420px; }
+    .sk-on > * { visibility: hidden; }
+    .sk-on::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 420px;
+      -webkit-mask: linear-gradient(#000 0 0) 0 0 / 100% 120px no-repeat, linear-gradient(#000 0 0) 0 134px / 100% 68px no-repeat, linear-gradient(#000 0 0) 0 216px / 100% 68px no-repeat, linear-gradient(#000 0 0) 0 298px / 100% 68px no-repeat;
+      mask: linear-gradient(#000 0 0) 0 0 / 100% 120px no-repeat, linear-gradient(#000 0 0) 0 134px / 100% 68px no-repeat, linear-gradient(#000 0 0) 0 216px / 100% 68px no-repeat, linear-gradient(#000 0 0) 0 298px / 100% 68px no-repeat;
+      border-radius: 20px; }
+
+    /* Navigasi bawah: hanya tab aktif yang melebar */
+    .bn { position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 4px; max-width: 460px; margin: 0 auto; padding: 6px; border-radius: 99px; background: #0d0b0a; border: 1px solid #423934; box-shadow: 0 10px 28px rgba(0, 0, 0, .45); }
+    .bn button { flex: 1 1 0; min-width: 0; height: 48px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 99px; background: transparent; color: #a99e96; font: 700 13px 'Inter', system-ui, sans-serif; cursor: pointer; transition: flex-grow .38s cubic-bezier(.2,.8,.2,1), background-color .25s, color .25s; }
+    .bn button svg { flex: none; width: 20px; height: 20px; }
+    .bn button span { max-width: 0; margin-left: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width .38s cubic-bezier(.2,.8,.2,1), margin-left .38s, opacity .2s; }
+    .bn button.is-active { flex-grow: 2.6; background: #f4efea; color: #1b1715; }
+    .bn button.is-active svg { color: #c97136; }
+    .bn button.is-active span { max-width: 120px; margin-left: 8px; opacity: 1; }
+    html.light .bn { background: #241e1b; border-color: #241e1b; box-shadow: 0 10px 28px rgba(36, 30, 27, .28); }
+    html.light .bn button.is-active { background: #fff6ec; }
+    .fab { bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+    /* Tambah Cepat */
+    .qa-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 16px; background: var(--elevated); }
+    .qa-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .qa-row.is-task { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .qa-row input { min-width: 0; height: 40px; padding-left: 10px !important; padding-right: 8px !important; }
+    @media (max-width: 359px) { .qa-row.is-task { grid-template-columns: minmax(0, 1fr); } }
+    @media (prefers-reduced-motion: reduce) {
+      .sk, .bn button, .bn button span { animation: none; transition: none; }
+    }
   </style>
   <link rel="stylesheet" href="vendor/app.css" />
 </head>
 <body class="bg-pebble-bg text-pebble-text min-h-screen pb-24 sm:pb-12 antialiased selection:bg-pebble-accent selection:text-white">
+
+  <div id="sk-boot" aria-hidden="true">
+    <div>
+      <div class="sk" style="height:34px;width:150px"></div>
+      <div class="sk" style="height:36px"></div>
+      <div class="sk" style="height:190px"></div>
+      <div class="sk" style="height:84px"></div>
+      <div class="sk" style="height:84px"></div>
+      <div class="sk" style="height:84px"></div>
+    </div>
+  </div>
 
   <!-- ==================== TOP HEADER BAR ==================== -->
   <header class="sticky top-0 z-30 backdrop-blur-md bg-pebble-bg/90 border-b border-pebble-border">
@@ -207,7 +267,7 @@
       <nav class="hidden md:flex items-center gap-1 bg-pebble-card border border-pebble-border p-1 rounded-full">
         <button onclick="switchMainPillar('day')" data-pillar="day" class="pillar-nav-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5">
           <i data-lucide="sun" class="w-3.5 h-3.5"></i>
-          <span data-i18n="navDay">Hari Ini</span>
+          <span data-i18n="navDay">Dashboard</span>
         </button>
         <button onclick="switchMainPillar('health')" data-pillar="health" class="pillar-nav-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5">
           <i data-lucide="heart" class="w-3.5 h-3.5"></i>
@@ -412,7 +472,8 @@
               <i data-lucide="plus" class="w-4 h-4"></i>
             </button>
           </div>
-          <div id="today-agenda-list" class="space-y-2.5"></div>
+          <div id="today-agenda-list"></div>
+          <p class="sw-hint"></p>
         </div>
 
         <!-- Pinned Notes Preview -->
@@ -441,10 +502,10 @@
 
           <div class="tk-filters">
             <span id="tk-pill" class="tk-pill" aria-hidden="true"></span>
-            <button type="button" onclick="setTaskFilter('all')" data-tfilter="all" class="tfilter-btn tk-filter"><span data-i18n="filterAll">Semua</span><b></b></button>
             <button type="button" onclick="setTaskFilter('today')" data-tfilter="today" class="tfilter-btn tk-filter"><span data-i18n="filterToday">Hari Ini</span><b></b></button>
             <button type="button" onclick="setTaskFilter('active')" data-tfilter="active" class="tfilter-btn tk-filter"><span data-i18n="filterActive">Aktif</span><b></b></button>
             <button type="button" onclick="setTaskFilter('done')" data-tfilter="done" class="tfilter-btn tk-filter"><span data-i18n="filterDone">Selesai</span><b></b></button>
+            <button type="button" onclick="setTaskFilter('all')" data-tfilter="all" class="tfilter-btn tk-filter"><span data-i18n="filterAll">Semua</span><b></b></button>
           </div>
 
           <!-- Quick Add Task Inline Form -->
@@ -490,6 +551,7 @@
           </form>
 
           <div id="tasks-full-list"></div>
+          <p class="sw-hint"></p>
         </div>
       </div>
 
@@ -932,26 +994,26 @@
   </main>
 
   <!-- ==================== FLOATING QUICK ADD (+) BUTTON ==================== -->
-  <button onclick="openQuickAddModal('task')" title="Quick Add (+)" class="fixed bottom-20 md:bottom-7 right-5 z-40 w-14 h-14 rounded-full bg-pebble-accent text-white shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform">
+  <button onclick="openQuickAddModal('task')" title="Quick Add (+)" class="fab fixed md:bottom-7 right-5 z-40 w-14 h-14 rounded-full bg-pebble-accent text-white shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform">
     <i data-lucide="plus" class="w-6 h-6"></i>
   </button>
 
   <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-pebble-card/95 backdrop-blur-md border-t border-pebble-border px-2 py-2 flex items-center justify-around">
-    <button onclick="switchMainPillar('day')" data-pillar="day" class="pillar-nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-[11px] font-semibold">
-      <i data-lucide="sun" class="w-4 h-4"></i>
-      <span data-i18n="navDay">Hari Ini</span>
+  <nav id="bottom-nav" class="bn md:hidden">
+    <button onclick="switchMainPillar('day')" data-pillar="day" type="button" class="pillar-nav-btn-mobile">
+      <i data-lucide="sun"></i>
+      <span data-i18n="navDay">Dashboard</span>
     </button>
-    <button onclick="switchMainPillar('health')" data-pillar="health" class="pillar-nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-[11px] font-semibold">
-      <i data-lucide="heart" class="w-4 h-4"></i>
+    <button onclick="switchMainPillar('health')" data-pillar="health" type="button" class="pillar-nav-btn-mobile">
+      <i data-lucide="heart"></i>
       <span data-i18n="navHealth">Kesehatan</span>
     </button>
-    <button onclick="switchMainPillar('home')" data-pillar="home" class="pillar-nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-[11px] font-semibold">
-      <i data-lucide="home" class="w-4 h-4"></i>
+    <button onclick="switchMainPillar('home')" data-pillar="home" type="button" class="pillar-nav-btn-mobile">
+      <i data-lucide="home"></i>
       <span data-i18n="navHome">Rumah</span>
     </button>
-    <button onclick="switchMainPillar('notes')" data-pillar="notes" class="pillar-nav-btn-mobile flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-[11px] font-semibold">
-      <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+    <button onclick="switchMainPillar('notes')" data-pillar="notes" type="button" class="pillar-nav-btn-mobile">
+      <i data-lucide="notebook-pen"></i>
       <span data-i18n="navNotes">Catatan</span>
     </button>
   </nav>
@@ -967,8 +1029,9 @@
       </div>
 
       <!-- Type Selector -->
-      <div class="grid grid-cols-2 gap-1.5 bg-pebble-elevated p-1 rounded-2xl">
-        <button type="button" onclick="setQuickAddType('agenda')" data-qtype="agenda" class="qtype-btn py-1.5 rounded-xl text-xs font-bold">Agenda / Tugas / Pengingat</button>
+      <div class="qa-tabs">
+        <button type="button" onclick="setQuickAddType('task')" data-qtype="task" class="qtype-btn py-1.5 rounded-xl text-xs font-bold" data-i18n="typeTask">Tugas</button>
+        <button type="button" onclick="setQuickAddType('agenda')" data-qtype="agenda" class="qtype-btn py-1.5 rounded-xl text-xs font-bold">Agenda</button>
         <button type="button" onclick="setQuickAddType('note')" data-qtype="note" class="qtype-btn py-1.5 rounded-xl text-xs font-bold" data-i18n="typeNote">Catatan</button>
       </div>
 
@@ -980,25 +1043,25 @@
 
         <!-- Fields for Task / Reminder / Event -->
         <div id="qa-schedule-fields" class="space-y-3">
-          <div class="grid grid-cols-2 gap-2">
+          <div id="qa-row" class="qa-row">
             <div>
               <label class="block text-xs font-medium text-pebble-muted mb-1" data-i18n="dateLabel">Tanggal</label>
               <input type="date" id="qa-date" class="w-full px-3 py-2 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs font-mono" />
             </div>
-            <div>
+            <div id="qa-deadline-box">
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-medium text-pebble-muted" data-i18n="deadlineWord">Tenggat</label>
+                <button type="button" onclick="document.getElementById('qa-deadline').value=''" class="text-[11px] font-bold text-pebble-accent hover:underline" data-i18n="clearDeadlineBtn">Kosongkan</button>
+              </div>
+              <input type="datetime-local" id="qa-deadline" class="w-full px-3 py-2 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs font-mono" />
+            </div>
+            <div id="qa-time-box">
               <div class="flex items-center justify-between mb-1">
                 <label class="text-xs font-medium text-pebble-muted" data-i18n="timeSecLabel">Waktu (Detik)</label>
                 <button type="button" onclick="setQuickAdd10MinShortcut()" class="text-[11px] font-bold text-pebble-accent hover:underline">+10m</button>
               </div>
               <input type="time" step="1" id="qa-time" class="w-full px-3 py-2 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs font-mono" />
             </div>
-          </div>
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="text-xs font-medium text-pebble-muted" data-i18n="deadlineLabel">Tenggat (opsional)</label>
-              <button type="button" onclick="document.getElementById('qa-deadline').value=''" class="text-[11px] font-bold text-pebble-accent hover:underline" data-i18n="clearDeadlineBtn">Kosongkan</button>
-            </div>
-            <input type="datetime-local" id="qa-deadline" class="w-full px-3 py-2 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs font-mono" />
           </div>
           <div>
             <label class="block text-xs font-medium text-pebble-muted mb-1" data-i18n="categoryLabel">Kategori</label>
@@ -1330,7 +1393,7 @@
     const I18N = {
       id: {
         appSubtitle: 'Perencana Hidup & Waktu Presisi',
-        navDay: 'Hari Ini',
+        navDay: 'Dashboard',
         navHealth: 'Kesehatan',
         navHome: 'Rumah',
         navNotes: 'Catatan',
@@ -1526,7 +1589,7 @@
       },
       en: {
         appSubtitle: 'Precision Life & Time Planner',
-        navDay: 'Day',
+        navDay: 'Dashboard',
         navHealth: 'Health',
         navHome: 'Home',
         navNotes: 'Notes',
@@ -2318,13 +2381,9 @@
 
       // Mobile nav styling
       document.querySelectorAll('.pillar-nav-btn-mobile').forEach(btn => {
-        if (btn.dataset.pillar === pillar) {
-          btn.classList.add('text-pebble-accent', 'bg-pebble-accentSoft');
-          btn.classList.remove('text-pebble-muted');
-        } else {
-          btn.classList.remove('text-pebble-accent', 'bg-pebble-accentSoft');
-          btn.classList.add('text-pebble-muted');
-        }
+        const active = btn.dataset.pillar === pillar;
+        btn.classList.toggle('is-active', active);
+        if (active) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
       });
 
       switchSubTab(pillar, state.activeSubTabs[pillar]);
@@ -2337,6 +2396,7 @@
       document.querySelectorAll(`.subview-${pillar}`).forEach(v => v.classList.add('hidden'));
       const targetView = document.getElementById(`subview-${pillar}-${sub}`);
       if (targetView) targetView.classList.remove('hidden');
+      showViewSkeleton(targetView);
 
       document.querySelectorAll(`.sub-btn-${pillar}`).forEach(btn => {
         if (btn.dataset.sub === sub) {
@@ -2349,6 +2409,27 @@
       });
 
       renderAll();
+    }
+
+    let skView = null, skTimer = null;
+    function showViewSkeleton(view) {
+      if (!view || view === skView) return;
+      const first = !skView;
+      if (skView) skView.classList.remove('sk-on');
+      skView = view;
+      clearTimeout(skTimer);
+      if (first || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      view.classList.add('sk-on');
+      skTimer = setTimeout(() => { view.classList.remove('sk-on'); tkShown = false; renderTasksView(); }, 320);
+    }
+
+    function hideBootSkeleton() {
+      const boot = document.getElementById('sk-boot');
+      if (!boot) return;
+      setTimeout(() => {
+        boot.classList.add('is-out');
+        setTimeout(() => { boot.remove(); tkShown = false; renderTasksView(); }, 260);
+      }, 450);
     }
 
     // ==================== REAL-TIME CLOCK & REMINDER CHECKER ====================
@@ -2485,9 +2566,9 @@
       const months = state.lang === 'en' ? BULAN_EN : BULAN_ID;
       const when = `${d.getDate()} ${months[d.getMonth()].slice(0, 3)}` +
         (item.deadline.length > 10 ? ` ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '');
-      if (isOverdue(item)) return ` <span class="px-2 py-0.5 rounded-full bg-red-500/15 text-red-500 font-bold">${t('overdueWord')} ${when}</span>`;
+      if (isOverdue(item)) return ` <span class="dl-chip is-late">${t('overdueWord')} ${when}</span>`;
       const soon = !item.done && d.getTime() - Date.now() < 48 * 3600 * 1000;
-      return ` <span class="px-2 py-0.5 rounded-full ${soon ? 'bg-amber-500/15 text-amber-600 font-bold' : 'bg-pebble-card'}">${t('deadlineWord')} ${when}</span>`;
+      return ` <span class="dl-chip ${soon ? 'is-soon' : ''}">${t('deadlineWord')} ${when}</span>`;
     }
     function deadlineSort(a, b) {
       // Belum selesai dulu; yang lewat tenggat paling atas, lalu tenggat terdekat.
@@ -2555,41 +2636,22 @@
       // checking an item here is instantly reflected in Tasks, Calendar, and Health.
       const agendaEl = document.getElementById('today-agenda-list');
       if (agendaEl) {
-        const typeLabel = { task: 'TUGAS', reminder: 'PENGINGAT', event: 'JADWAL' };
         const sortedItems = [...dayItems].sort((a, b) =>
           deadlineSort(a, b) || (a.time || '99:99').localeCompare(b.time || '99:99'));
-        const itemRows = sortedItems.map(item => `
-            <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-pebble-elevated/60 border border-pebble-border">
-              <div class="flex items-center gap-3 min-w-0">
-                <button onclick="toggleItemDone('${item.id}')" class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${item.done ? 'bg-pebble-sage border-pebble-sage text-white' : 'border-pebble-muted'}">
-                  ${item.done ? '✓' : ''}
-                </button>
-                <div class="min-w-0">
-                  <p class="text-xs font-semibold wrap-long ${item.done ? 'line-through text-pebble-muted' : ''}">${escapeHtml(item.title)}</p>
-                  <span class="text-[10px] text-pebble-muted uppercase">${typeLabel[item.type] || 'AGENDA'} • ${escapeHtml(item.category || 'personal')}${item.time ? ' • ' + item.time : ''}</span>${deadlineChip(item)}
-                </div>
-              </div>
-              <span class="flex items-center shrink-0">
-                <button onclick="openEditItemModal('${item.id}')" class="text-pebble-muted hover:text-pebble-accent text-xs px-1.5" title="Edit">✎</button>
-                <button onclick="deleteItem('${item.id}')" class="text-pebble-muted hover:text-red-400 text-xs px-1.5">✕</button>
-              </span>
-            </div>
-          `).join('');
+        const itemRows = sortedItems.map(item => tkRow(item, { date: false })).join('');
+        const buckets = { morning: L('Pagi', 'Morning'), allday: L('Sepanjang hari', 'All day'), evening: L('Malam', 'Evening') };
         const habitRows = state.habits.map(h => {
           const isDone = (h.doneDates || []).includes(habitTodayStr);
           return `
-              <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-pebble-elevated/40 border border-pebble-border/70">
-                <div class="flex items-center gap-3 min-w-0">
-                  <button onclick="toggleHabitDate('${h.id}', '${habitTodayStr}')" class="w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 transition-colors ${isDone ? 'bg-purple-500 border-purple-500 text-white' : 'border-pebble-muted'}">
-                    ${isDone ? '✓' : ''}
-                  </button>
-                  <div class="min-w-0">
-                    <p class="text-xs font-medium wrap-long ${isDone ? 'line-through text-pebble-muted' : ''}">${escapeHtml(h.title)}</p>
-                    <span class="text-[10px] text-purple-400 font-semibold">HABIT • ${escapeHtml(h.bucket || 'allday')}</span>
-                  </div>
-                </div>
+            <div class="tk-row is-square ${isDone ? 'is-done' : ''}" ${swAttr('habits', h.id)}>
+              <button type="button" class="tk-check" onclick="toggleHabitDate('${h.id}', '${habitTodayStr}')" aria-pressed="${isDone}" aria-label="${L('Tandai kebiasaan', 'Toggle habit')}">
+                <span class="tk-box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+              </button>
+              <div class="tk-body">
+                <p class="tk-title"><span>${escapeHtml(h.title)}</span></p>
+                <div class="tk-meta"><span class="tk-habit">${L('Kebiasaan', 'Habit')}</span><span>${buckets[h.bucket] || buckets.allday}</span></div>
               </div>
-            `;
+            </div>`;
         }).join('');
         agendaEl.innerHTML = (itemRows + habitRows) ||
           `<p class="text-xs text-pebble-muted py-4 text-center">${t('emptyTasks')}</p>`;
@@ -2784,17 +2846,17 @@
       return `${d} ${month.slice(0, 3)}${y === new Date().getFullYear() ? '' : ' ' + y}`;
     }
 
-    function tkRow(item) {
+    function tkRow(item, opt = {}) {
       const d = deadlineMoment(item);
       const overdue = isOverdue(item);
       const soon = !overdue && !item.done && d && d.getTime() - Date.now() < 48 * 3600 * 1000;
       const cats = { personal: L('Pribadi', 'Personal'), work: L('Kerja', 'Work'), health: L('Kesehatan', 'Health') };
-      const types = { reminder: ['bell', L('Pengingat', 'Reminder')], event: ['calendar', L('Jadwal', 'Event')] };
+      const types = { reminder: ['bell', L('Pengingat', 'Reminder')], event: ['calendar', 'Agenda'] };
       const type = types[item.type];
       const time = String(item.time || '').replace(/^(\d\d:\d\d):00$/, '$1');
       const toggleLabel = item.done ? L('Batalkan selesai', 'Mark as not done') : L('Tandai selesai', 'Mark as done');
       return `
-        <div class="tk-row ${item.done ? 'is-done' : ''} ${overdue ? 'is-overdue' : ''} ${soon ? 'is-soon' : ''}" data-tk="${escapeHtml(item.id)}">
+        <div class="tk-row ${item.done ? 'is-done' : ''} ${overdue ? 'is-overdue' : ''} ${soon ? 'is-soon' : ''}" data-tk="${escapeHtml(item.id)}" ${swAttr('items', item.id)}>
           <button type="button" class="tk-check" onclick="tkToggle(this)" aria-pressed="${!!item.done}" aria-label="${toggleLabel}">
             <span class="tk-box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
           </button>
@@ -2803,14 +2865,11 @@
             <div class="tk-meta">
               ${type ? `<span><i data-lucide="${type[0]}"></i>${type[1]}</span>` : ''}
               <span>${cats[item.category] || escapeHtml(item.category || cats.personal)}</span>
-              <span>${tkDateLabel(item.date || todayISO)}</span>
+              ${opt.date === false ? '' : `<span>${tkDateLabel(item.date || todayISO)}</span>`}
+              ${opt.priority ? `<span>${{ high: L('Prioritas tinggi', 'High priority'), medium: L('Prioritas sedang', 'Medium priority'), low: L('Prioritas rendah', 'Low priority') }[item.priority || 'medium'] || ''}</span>` : ''}
               ${time ? `<span class="tk-time"><i data-lucide="clock"></i>${escapeHtml(time)}</span>` : ''}
               ${deadlineChip(item)}
             </div>
-          </div>
-          <div class="tk-actions">
-            <button type="button" class="tk-act" onclick="openEditItemModal(this.closest('[data-tk]').dataset.tk)" aria-label="Edit" title="Edit"><i data-lucide="pencil"></i></button>
-            <button type="button" class="tk-act tk-del" onclick="tkDelete(this)" aria-label="${L('Hapus', 'Delete')}" title="${L('Hapus', 'Delete')}"><i data-lucide="trash-2"></i></button>
           </div>
         </div>`;
     }
@@ -2825,16 +2884,6 @@
       if (done) row.classList.add('is-popping');
       // Beri waktu animasi centang sebelum baris pindah urutan
       setTimeout(() => { if (find('items', id)) toggleItemDone(id); }, tkMotion() ? 450 : 0);
-    }
-
-    function tkDelete(btn) {
-      const row = btn.closest('[data-tk]');
-      if (row.dataset.busy) return;
-      row.dataset.busy = '1';
-      const id = row.dataset.tk;
-      if (!tkMotion() || !row.animate) return deleteItem(id);
-      row.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-40px)' }],
-        { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = () => deleteItem(id);
     }
 
     function renderTasksView() {
@@ -2872,7 +2921,7 @@
       document.getElementById('tk-add').setAttribute('aria-label', L('Tambah tugas', 'Add task'));
       tkDetailState();
 
-      const visible = listEl.offsetParent !== null;
+      const visible = listEl.offsetParent !== null && !listEl.closest('.sk-on') && !document.getElementById('sk-boot');
       const animate = visible && tkMotion() && !!listEl.animate;
       const fresh = !tkShown || tkFilterShown !== filter;
       const oldTops = new Map();
@@ -3026,23 +3075,7 @@
         if (list.length === 0) {
           selItemsEl.innerHTML = `<p class="text-xs text-pebble-muted py-6 text-center">${t('emptySchedule')}</p>`;
         } else {
-          selItemsEl.innerHTML = list.map(it => `
-            <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-pebble-elevated/60 border border-pebble-border">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <button onclick="toggleItemDone('${it.id}')" class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${it.done ? 'bg-pebble-accent border-pebble-accent text-white' : 'border-pebble-muted'}">
-                  ${it.done ? '✓' : ''}
-                </button>
-                <div class="min-w-0">
-                  <p class="text-xs font-semibold truncate ${it.done ? 'line-through text-pebble-muted' : ''}">${escapeHtml(it.title)}</p>
-                  <p class="text-[11px] font-mono text-pebble-accent">${it.time || it.type}${deadlineChip(it)}</p>
-                </div>
-              </div>
-              <span class="flex items-center shrink-0">
-                <button onclick="openEditItemModal('${it.id}')" class="text-pebble-muted hover:text-pebble-accent text-xs px-1" title="Edit">✎</button>
-                <button onclick="deleteItem('${it.id}')" class="text-pebble-muted hover:text-red-400 text-xs">✕</button>
-              </span>
-            </div>
-          `).join('');
+          selItemsEl.innerHTML = list.map(it => tkRow(it, { date: false })).join('');
         }
       }
     }
@@ -3087,23 +3120,7 @@
       }
 
       workItems.sort(deadlineSort);
-      listEl.innerHTML = workItems.map(w => `
-        <div class="flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-pebble-elevated/60 border border-pebble-border">
-          <div class="flex items-center gap-3 min-w-0">
-            <button onclick="toggleItemDone('${w.id}')" class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${w.done ? 'bg-pebble-accent border-pebble-accent text-white' : 'border-pebble-muted'}">
-              ${w.done ? '✓' : ''}
-            </button>
-            <div class="min-w-0">
-              <p class="text-xs sm:text-sm font-semibold truncate ${w.done ? 'line-through text-pebble-muted' : ''}">${escapeHtml(w.title)}</p>
-              <span class="text-[10px] font-mono text-pebble-muted">${w.date || todayISO} • ${w.priority || 'medium'}</span>${deadlineChip(w)}
-            </div>
-          </div>
-          <span class="flex items-center shrink-0">
-            <button onclick="openEditItemModal('${w.id}')" class="text-pebble-muted hover:text-pebble-accent text-xs px-1" title="Edit">✎</button>
-            <button onclick="deleteItem('${w.id}')" class="text-pebble-muted hover:text-red-400 text-xs px-2">✕</button>
-          </span>
-        </div>
-      `).join('');
+      listEl.innerHTML = workItems.map(w => tkRow(w, { priority: true })).join('');
     }
 
     function handleAddWorkTask(e) {
@@ -3345,15 +3362,11 @@
                 ${items.length === 0 ? `<p class="text-xs text-pebble-muted">-</p>` : items.map(h => {
                   const done = (h.doneDates || []).includes(todayStr);
                   return `
-                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-pebble-elevated/60">
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-pebble-elevated/60" ${swAttr('habits', h.id)}>
                       <button onclick="toggleHabitDate('${h.id}', '${todayStr}')" class="flex items-center gap-2.5 text-left min-w-0">
                         <span class="w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 ${done ? 'bg-pebble-sage border-pebble-sage text-white' : 'border-pebble-muted'}">${done ? '✓' : ''}</span>
                         <span class="text-xs font-medium truncate ${done ? 'line-through text-pebble-muted' : ''}">${escapeHtml(h.title)}</span>
                       </button>
-                      <span class="flex items-center gap-1 shrink-0">
-                        <button onclick="openHealthItemModal('habit', '${h.id}')" title="Edit" class="text-pebble-muted hover:text-pebble-accent text-xs px-1">✎</button>
-                        <button onclick="deleteHabit('${h.id}')" title="Hapus" class="text-pebble-muted hover:text-red-400 text-xs px-1">✕</button>
-                      </span>
                     </div>
                   `;
                 }).join('')}
@@ -3381,15 +3394,11 @@
                 ${items.length === 0 ? `<p class="text-xs text-pebble-muted">-</p>` : items.map(s => {
                   const done = (s.doneDates || []).includes(todayStr);
                   return `
-                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-pebble-elevated/60">
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-pebble-elevated/60" ${swAttr('selfcare', s.id)}>
                     <button onclick="toggleSelfcare('${s.id}')" class="flex items-center gap-2.5 text-left min-w-0 flex-1">
                       <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${done ? 'bg-pebble-sage border-pebble-sage text-white' : 'border-pebble-muted'}">${done ? '✓' : ''}</span>
                       <span class="text-xs font-medium wrap-long ${done ? 'line-through text-pebble-muted' : ''}">${escapeHtml(s.title)}</span>
                     </button>
-                    <span class="flex items-center gap-1 shrink-0">
-                      <button onclick="openHealthItemModal('selfcare', '${s.id}')" title="Edit" class="text-pebble-muted hover:text-pebble-accent text-xs px-1">✎</button>
-                      <button onclick="deleteSelfcare('${s.id}')" title="Hapus" class="text-pebble-muted hover:text-red-400 text-xs px-1">✕</button>
-                    </span>
                   </div>
                 `; }).join('')}
               </div>
@@ -3405,7 +3414,7 @@
         supContainer.innerHTML = state.supplements.map(sup => {
           const taken = (sup.takenDates || []).includes(todayStr);
           return `
-          <div class="rounded-3xl bg-pebble-card border border-pebble-border p-4 flex items-center justify-between gap-3">
+          <div class="rounded-3xl bg-pebble-card border border-pebble-border p-4 flex items-center justify-between gap-3" ${swAttr('supplements', sup.id)}>
             <div class="flex items-center gap-3">
               <button onclick="toggleSupplement('${sup.id}')" class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${taken ? 'bg-pebble-accent border-pebble-accent text-white' : 'border-pebble-muted'}">
                 ${taken ? '✓' : ''}
@@ -3419,8 +3428,6 @@
               <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold ${Math.floor((sup.stock || 0) / (sup.doseAmount || 1)) <= 7 ? 'bg-red-500/20 text-red-400' : 'bg-pebble-elevated text-pebble-sage'}">
                 Stok ${sup.stock ?? 0} ${escapeHtml(sup.unit || 'tablet')} (±${Math.floor((sup.stock || 0) / (sup.doseAmount || 1))} hari)
               </span>
-              <button onclick="openHealthItemModal('supplement', '${sup.id}')" title="Edit" class="text-pebble-muted hover:text-pebble-accent text-xs px-1">✎</button>
-              <button onclick="deleteSupplement('${sup.id}')" title="Hapus" class="text-pebble-muted hover:text-red-400 text-xs px-1">✕</button>
             </span>
           </div>
         `; }).join('');
@@ -3437,12 +3444,6 @@
       } else {
         h.doneDates.push(dateIso);
       }
-      saveState();
-      renderAll();
-    }
-
-    function deleteHabit(id) {
-      state.habits = state.habits.filter(h => h.id !== id);
       saveState();
       renderAll();
     }
@@ -3473,15 +3474,6 @@
       toggleDailyChecklist(s, 'takenDates');
     }
 
-    function deleteSelfcare(id) {
-      state.selfcare = state.selfcare.filter(x => x.id !== id);
-      saveState(); renderHealthViews();
-    }
-
-    function deleteSupplement(id) {
-      state.supplements = state.supplements.filter(x => x.id !== id);
-      saveState(); renderHealthViews();
-    }
 
 
     let currentHealthModalType = 'habit';
@@ -3594,7 +3586,7 @@
           grocContainer.innerHTML = `<p class="text-xs text-pebble-muted col-span-full py-6 text-center">${t('emptyGroceries')}</p>`;
         } else {
           grocContainer.innerHTML = state.groceries.map(g => `
-            <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-pebble-elevated/60 border border-pebble-border">
+            <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-pebble-elevated/60 border border-pebble-border" ${swAttr('groceries', g.id)}>
               <div class="flex items-center gap-2.5 min-w-0">
                 <button onclick="toggleGrocery('${g.id}')" class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${g.done ? 'bg-pebble-sage border-pebble-sage text-white' : 'border-pebble-muted'}">
                   ${g.done ? '✓' : ''}
@@ -3604,7 +3596,6 @@
                   ${g.qty ? `<p class="text-[11px] text-pebble-muted truncate">${escapeHtml(g.qty)}</p>` : ''}
                 </div>
               </div>
-              <button onclick="deleteGrocery('${g.id}')" class="text-pebble-muted hover:text-red-400 text-xs px-1.5 py-1">✕</button>
             </div>
           `).join('');
         }
@@ -3645,14 +3636,13 @@
           historyListEl.innerHTML = `<div class="rounded-2xl bg-pebble-elevated/40 border border-dashed border-pebble-border p-6 text-center text-xs text-pebble-muted">${t('emptyMealHistory')}</div>`;
         } else {
           historyListEl.innerHTML = historyArr.map(mh => `
-            <div class="rounded-2xl bg-pebble-elevated/60 border border-pebble-border p-3.5 space-y-2">
+            <div class="rounded-2xl bg-pebble-elevated/60 border border-pebble-border p-3.5 space-y-2" ${swAttr('mealHistory', mh.id)}>
               <div class="flex items-center justify-between gap-2 border-b border-pebble-border pb-2">
                 <span class="text-xs font-bold font-mono text-pebble-accent">📅 ${mh.date}</span>
                 <div class="flex items-center gap-1.5">
                   <button type="button" onclick="applyMealFromHistory('${mh.id}')" class="px-2.5 py-1 rounded-xl bg-pebble-card hover:bg-pebble-accent hover:text-white text-[11px] font-semibold transition-colors">
                     ${t('applyMealBtn')}
                   </button>
-                  <button type="button" onclick="deleteMealHistory('${mh.id}')" class="px-2 py-1 rounded-xl text-pebble-muted hover:text-red-400 text-xs">✕</button>
                 </div>
               </div>
               <div class="space-y-1 text-xs">
@@ -3674,8 +3664,8 @@
         const pct = Math.min(100, money ? Math.round(g.currentAmount / g.targetAmount * 100) || 0 : g.progress || 0);
         const left = Math.max(0, g.targetAmount - g.currentAmount);
         const days = g.deadline ? Math.ceil((new Date(g.deadline + 'T23:59:59') - Date.now()) / 864e5) : null;
-        return `<div class="rounded-2xl border p-4 space-y-2 text-xs note-${g.color}">
-          <div class="flex justify-between gap-2"><h4 class="font-bold text-sm wrap-long">${escapeHtml(g.title)}</h4>${xBtn(`del('goals','${g.id}')`)}</div>
+        return `<div class="rounded-2xl border p-4 space-y-2 text-xs note-${g.color}" ${swAttr('goals', g.id)}>
+          <div class="flex justify-between gap-2"><h4 class="font-bold text-sm wrap-long">${escapeHtml(g.title)}</h4></div>
           <p class="text-pebble-muted">${translateGoalCategory(g.category)}${g.unit ? ' · ' + escapeHtml(g.unit) : ''}</p>
           <div class="h-2 rounded-full bg-pebble-elevated"><div class="h-2 rounded-full bg-pebble-accent" style="width:${pct}%"></div></div>
           <p class="font-semibold">${pct}% ${pct >= 100 ? t('goalAchievedBadge') : ''} ${money ? `· ${formatRupiah(g.currentAmount)} / ${formatRupiah(g.targetAmount)}` : ''}</p>
@@ -3701,14 +3691,11 @@
     const uid = p => p + '-' + Date.now() + Math.random().toString(36).slice(2, 6);
     const find = (key, id) => state[key].find(x => x.id === id);
     const commit = () => { saveState(); renderAll(); };
-    const xBtn = fn => `<button type="button" onclick="${fn}" class="text-pebble-muted px-1">✕</button>`;
     const show = (id, on) => $(id)?.classList.toggle('hidden', !on);
     function del(key, id) { state[key] = state[key].filter(x => x.id !== id); commit(); }
     function toggleSub(key, id, list, i) { const s = find(key, id)[list][i]; s.done = !s.done; commit(); }
     function toggleItemDone(id) { const x = find('items', id); x.done = !x.done; commit(); }
-    const deleteItem = id => del('items', id);
     function toggleGrocery(id) { const x = find('groceries', id); x.done = !x.done; commit(); }
-    const deleteGrocery = id => del('groceries', id);
     function clearCompletedGroceries() { state.groceries = state.groceries.filter(g => !g.done); commit(); }
     function handleAddGrocery(e) {
       e.preventDefault();
@@ -3751,7 +3738,6 @@
       ['breakfast', 'lunch', 'dinner', 'snack'].forEach(k => { getMealPlan(date)[k] = m[k] || ''; if (date === getLocalDateISO()) state.meals[k] = m[k] || ''; });
       commit(); showToast(t('mealAppliedToast'), 'success');
     }
-    const deleteMealHistory = id => del('mealHistory', id);
     function newGoal(o) {
       state.goals.unshift({ id: uid('goal'), type: 'general', category: 'personal', targetAmount: 1000000, currentAmount: 0, progress: 0, unit: '', stepPercent: 10, deadline: '', whyNote: '', color: 'amber', milestones: [], ...o });
     }
@@ -3773,12 +3759,120 @@
     function depositGoal(id) { const n = +$('dep-' + id).value; if (n > 0) { find('goals', id).currentAmount += n; commit(); } }
     function stepGoal(id) { const g = find('goals', id); g.progress = Math.min(100, g.progress + g.stepPercent); commit(); }
 
+    // ==================== GESER: KANAN = EDIT, KIRI = HAPUS ====================
+    const SW_EDIT = {
+      items: id => openEditItemModal(id),
+      habits: id => openHealthItemModal('habit', id),
+      selfcare: id => openHealthItemModal('selfcare', id),
+      supplements: id => openHealthItemModal('supplement', id)
+    };
+    const swAttr = (key, id) => `data-sw="${key}" data-id="${escapeHtml(id)}" tabindex="0" aria-keyshortcuts="${SW_EDIT[key] ? 'Enter ' : ''}Delete"`;
+
+    function swRemove(key, id) {
+      const index = state[key].findIndex(x => x.id === id);
+      if (index < 0) return;
+      const [removed] = state[key].splice(index, 1);
+      commit();
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-2 rounded-2xl bg-pebble-card border border-pebble-accent shadow-lg text-xs font-semibold flex items-center gap-2 animate-view';
+      el.innerHTML = `<span>${L('Dihapus', 'Deleted')}</span><button type="button" class="undo-btn">${L('Urungkan', 'Undo')}</button>`;
+      el.querySelector('button').onclick = () => {
+        el.remove();
+        if (state[key].some(x => x.id === id)) return;
+        state[key].splice(index, 0, removed);
+        commit();
+      };
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 6000);
+    }
+
+    let sw = null, swBlockClick = null;
+    function swReset(animate) {
+      if (!sw) return;
+      const { row, reveal } = sw;
+      reveal?.remove();
+      row.style.transition = animate ? 'transform .25s cubic-bezier(.2,.8,.2,1)' : '';
+      row.style.transform = '';
+      if (animate) setTimeout(() => { row.style.transition = ''; }, 260);
+      sw = null;
+    }
+
+    document.addEventListener('pointerdown', e => {
+      if (sw || !e.isPrimary || e.button > 0) return;
+      const row = e.target.closest('[data-sw]');
+      if (!row || e.target.closest('input, textarea, select, audio, a')) return;
+      sw = { row, x: e.clientX, y: e.clientY, dx: 0, locked: false, pid: e.pointerId };
+    });
+
+    document.addEventListener('pointermove', e => {
+      if (!sw || e.pointerId !== sw.pid) return;
+      const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+      if (!sw.locked) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { sw = null; return; }
+        if (Math.abs(dx) < 12) return;
+        sw.locked = true;
+        sw.rect = sw.row.getBoundingClientRect();
+        sw.limit = Math.min(110, sw.rect.width * 0.35);
+        sw.reveal = document.createElement('div');
+        document.body.appendChild(sw.reveal);
+        sw.row.style.transition = 'none';
+        try { sw.row.setPointerCapture(sw.pid); } catch (err) {}
+      }
+      const canEdit = !!SW_EDIT[sw.row.dataset.sw];
+      sw.dx = dx > 0 && !canEdit ? Math.min(dx * 0.15, 20) : dx;
+      sw.row.style.transform = `translateX(${sw.dx}px)`;
+
+      const kind = sw.dx > 0 ? 'edit' : 'del';
+      if (sw.kind !== kind) {
+        sw.kind = kind;
+        sw.reveal.innerHTML = kind === 'edit'
+          ? `<i data-lucide="pencil"></i><span>${L('Edit', 'Edit')}</span>`
+          : `<i data-lucide="trash-2"></i><span>${L('Hapus', 'Delete')}</span>`;
+        refreshIcons();
+      }
+      const gap = Math.max(0, Math.abs(sw.dx) - 6);
+      const armed = Math.abs(sw.dx) >= sw.limit && (kind === 'del' || canEdit);
+      sw.reveal.className = `sw-reveal is-${kind} ${armed ? 'is-armed' : ''}`;
+      sw.reveal.style.cssText = `top:${sw.rect.top}px;height:${sw.rect.height}px;width:${kind === 'edit' && !canEdit ? 0 : gap}px;left:${kind === 'edit' ? sw.rect.left : sw.rect.right - gap}px`;
+      sw.armed = armed;
+    });
+
+    document.addEventListener('pointerup', e => {
+      if (!sw || e.pointerId !== sw.pid) return;
+      if (!sw.locked) { sw = null; return; }
+      const { row, armed, kind, rect } = sw;
+      const key = row.dataset.sw, id = row.dataset.id;
+      swBlockClick = { row, until: Date.now() + 350 };
+      if (!armed) return swReset(true);
+      if (kind === 'edit') { swReset(true); SW_EDIT[key](id); return; }
+      sw.reveal.remove();
+      sw = null;
+      if (!row.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return swRemove(key, id);
+      row.animate([{ transform: row.style.transform, opacity: 1 }, { transform: `translateX(${-rect.width}px)`, opacity: 0 }],
+        { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = () => swRemove(key, id);
+    });
+    document.addEventListener('pointercancel', e => { if (sw && e.pointerId === sw.pid) swReset(true); });
+    // Geseran tidak boleh ikut dianggap ketukan
+    document.addEventListener('click', e => {
+      if (swBlockClick && Date.now() < swBlockClick.until && swBlockClick.row.contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
+      swBlockClick = null;
+    }, true);
+    document.addEventListener('keydown', e => {
+      const row = e.target.matches?.('[data-sw]') ? e.target : null;
+      if (!row) return;
+      const key = row.dataset.sw, id = row.dataset.id;
+      if (e.key === 'Enter' && SW_EDIT[key]) { e.preventDefault(); SW_EDIT[key](id); }
+      if (e.key === 'Delete') { e.preventDefault(); swRemove(key, id); }
+    });
+
     // ==================== CATATAN, SUARA, VISI ====================
     function renderNotesView() {
       const q = ($('notes-search-input')?.value || '').toLowerCase();
       const list = state.notes.filter(n => (n.title + ' ' + n.body).toLowerCase().includes(q)).sort((a, b) => !!b.pinned - !!a.pinned);
-      $('notes-cards-grid').innerHTML = list.map(n => `<div class="rounded-2xl border p-4 space-y-2 text-xs min-w-0 note-${n.color || 'default'}">
-        <div class="flex gap-2"><h4 class="font-bold flex-1 wrap-long">${escapeHtml(n.title)}</h4><button onclick="togglePin('${n.id}')" class="${n.pinned ? '' : 'opacity-30'}">📌</button>${xBtn(`del('notes','${n.id}')`)}</div>
+      $('notes-cards-grid').innerHTML = list.map(n => `<div class="rounded-2xl border p-4 space-y-2 text-xs min-w-0 note-${n.color || 'default'}" ${swAttr('notes', n.id)}>
+        <div class="flex gap-2"><h4 class="font-bold flex-1 wrap-long">${escapeHtml(n.title)}</h4><button onclick="togglePin('${n.id}')" class="${n.pinned ? '' : 'opacity-30'}">📌</button></div>
         <p class="wrap-long">${escapeHtml(n.body || '')}</p>
         ${(n.checklist || []).map((c, i) => `<label class="flex gap-2 min-w-0"><input type="checkbox" class="shrink-0 mt-0.5" ${c.done ? 'checked' : ''} onchange="toggleSub('notes','${n.id}','checklist',${i})"><span class="wrap-long">${escapeHtml(c.text)}</span></label>`).join('')}
       </div>`).join('') || `<p class="text-xs text-pebble-muted col-span-full text-center py-6">${L('Belum ada catatan', 'No notes yet')}</p>`;
@@ -3812,10 +3906,10 @@
       const key = state.voiceNotes.map(v => v.id).join();
       if (key === voiceCount) return;
       voiceCount = key;
-      $('voice-notes-list').innerHTML = state.voiceNotes.map(v => `<div class="flex items-center gap-2 p-3 rounded-2xl bg-pebble-elevated text-xs"><span>${escapeHtml(v.date)}</span><audio controls class="flex-1 min-w-0" src="${escapeHtml(v.audio || '')}"></audio>${xBtn(`del('voiceNotes','${v.id}')`)}</div>`).join('');
+      $('voice-notes-list').innerHTML = state.voiceNotes.map(v => `<div class="p-3 rounded-2xl bg-pebble-elevated text-xs space-y-2" ${swAttr('voiceNotes', v.id)}><span class="block">${escapeHtml(v.date)}</span><audio controls class="w-full min-w-0" src="${escapeHtml(v.audio || '')}"></audio></div>`).join('');
     }
     function renderVisionBoard() {
-      $('vision-cards-grid').innerHTML = state.visionCards.map(c => `<div class="rounded-2xl border p-4 min-w-0 note-amber"><div class="flex justify-between gap-2"><h4 class="font-bold text-sm wrap-long">${escapeHtml(c.title)}</h4>${xBtn(`del('visionCards','${c.id}')`)}</div><p class="text-xs wrap-long mt-1">${escapeHtml(c.desc || '')}</p></div>`).join('');
+      $('vision-cards-grid').innerHTML = state.visionCards.map(c => `<div class="rounded-2xl border p-4 min-w-0 note-amber" ${swAttr('visionCards', c.id)}><div class="flex justify-between gap-2"><h4 class="font-bold text-sm wrap-long">${escapeHtml(c.title)}</h4></div><p class="text-xs wrap-long mt-1">${escapeHtml(c.desc || '')}</p></div>`).join('');
     }
     function handleAddVisionCard(e) {
       e.preventDefault();
@@ -3824,17 +3918,20 @@
     }
 
     // ==================== TAMBAH CEPAT & PROFIL ====================
-    let qaType = 'agenda', qaColor = 'default', qaEditId = null;
+    let qaType = 'task', qaColor = 'default', qaEditId = null;
     const mark = (sel, attr, val) => document.querySelectorAll(sel).forEach(b => b.style.outline = b.dataset[attr] === val ? '2px solid var(--accent)' : 'none');
     function setQuickAddType(type) {
-      // Task, Reminder, and Event are one unified Agenda entry now.
-      qaType = type === 'note' ? 'note' : 'agenda';
+      // Tugas memakai tenggat, Agenda memakai waktu (alarm)
+      qaType = type === 'note' || type === 'task' ? type : 'agenda';
       show('qa-schedule-fields', qaType !== 'note');
       show('qa-note-fields', qaType === 'note');
+      show('qa-deadline-box', qaType === 'task');
+      show('qa-time-box', qaType === 'agenda');
+      $('qa-row').classList.toggle('is-task', qaType === 'task');
       mark('[data-qtype]', 'qtype', qaType);
     }
     function selectQuickNoteColor(c) { qaColor = c; mark('[data-ncolor]', 'ncolor', c); }
-    function openQuickAddModal(type = 'agenda') {
+    function openQuickAddModal(type = 'task') {
       qaEditId = null;
       ['qa-title', 'qa-time', 'qa-deadline', 'qa-note-body', 'qa-note-checklist'].forEach(id => $(id).value = '');
       $('qa-date').value = state.selectedDate || getLocalDateISO();
@@ -3849,7 +3946,7 @@
       $('qa-time').value = item.time || '';
       $('qa-deadline').value = item.deadline && item.deadline.length > 10 ? item.deadline : (item.deadline ? item.deadline + 'T23:59' : '');
       $('qa-category').value = item.category || 'personal';
-      setQuickAddType('agenda'); show('quick-add-modal', true);
+      setQuickAddType(item.type === 'task' ? 'task' : 'agenda'); show('quick-add-modal', true);
     }
     const closeQuickAddModal = () => show('quick-add-modal', false);
     function setQuickAdd10MinShortcut() { const d = new Date(Date.now() + 6e5); $('qa-date').value = getLocalDateISO(d); $('qa-time').value = formatTimeHMS(d); }
@@ -3866,13 +3963,21 @@
           if (timeVal && timeVal.length === 5) timeVal += ':00';
           item.title = title;
           item.date = $('qa-date').value || item.date;
-          item.time = timeVal;
           item.category = $('qa-category').value;
-          item.deadline = $('qa-deadline').value; // kosong = tenggat dihapus
+          const wasTask = item.type === 'task';
+          if (qaType === 'task') {
+            item.deadline = $('qa-deadline').value; // kosong = tenggat dihapus
+            if (!wasTask) { item.type = 'task'; item.time = ''; }
+          } else {
+            if (timeVal !== item.time) item.reminded = false;
+            item.time = timeVal;
+            if (wasTask) { item.type = 'event'; item.deadline = ''; }
+          }
         }
         qaEditId = null;
       }
-      else addItem('task', title, $('qa-date').value, $('qa-time').value, $('qa-category').value, $('qa-deadline').value);
+      else if (qaType === 'task') addItem('task', title, $('qa-date').value, '', $('qa-category').value, $('qa-deadline').value);
+      else addItem('event', title, $('qa-date').value, $('qa-time').value, $('qa-category').value);
       closeQuickAddModal(); commit();
     }
     function addItem(type, title, date, time, category = 'personal', deadline = '') {
@@ -4151,6 +4256,7 @@
       renderNotesView();
       renderVoiceNotes();
       renderVisionBoard();
+      document.querySelectorAll('.sw-hint').forEach(p => p.textContent = L('Geser ke kanan untuk edit, ke kiri untuk hapus', 'Swipe right to edit, left to delete'));
       refreshIcons();
     }
 
@@ -4169,6 +4275,7 @@
       });
       window.addEventListener('focus', () => refreshDailyHealthChecklists());
       refreshIcons();
+      hideBootSkeleton();
     }
 
     if (document.readyState === 'loading') {

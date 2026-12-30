@@ -65,3 +65,11 @@ PEMBARUAN 30 DESEMBER 2026
   dikelompokkan (lewat tenggat, perlu dikerjakan, selesai), judul tidak terpotong.
 - Animasi: filter bergeser, baris muncul bertahap, centang, hapus, dan pindah
   urutan. Animasi mati otomatis bila perangkat memakai "kurangi gerakan".
+
+PEMBARUAN 31 DESEMBER 2026
+- Edit dan hapus memakai geseran: kanan = edit, kiri = hapus (ada tombol Urungkan).
+- Urutan filter Tugas: Hari Ini, Aktif, Selesai, Semua.
+- Skeleton loading saat aplikasi dibuka dan saat pindah menu.
+- Navigasi bawah baru; "Hari Ini" di navigasi menjadi "Dashboard".
+- Label tenggat dirapikan.
+- Tambah Cepat dipisah: Tugas (tanggal, tenggat), Agenda (tanggal, waktu), Catatan.
