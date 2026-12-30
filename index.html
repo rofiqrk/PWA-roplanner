@@ -102,6 +102,89 @@
     }
     header { padding-top: env(safe-area-inset-top); }
     body > nav { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)) !important; }
+    /* ==================== HALAMAN TUGAS ==================== */
+    .tk-summary { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .tk-summary .is-alert { color: #ef4444; font-weight: 700; }
+    .tk-progress { height: 4px; margin-top: 10px; border-radius: 9px; background: var(--elevated); overflow: hidden; }
+    .tk-progress i { display: block; height: 100%; width: 100%; background: var(--sage); transform: scaleX(0); transform-origin: left; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+
+    .tk-filters { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px; border-radius: 99px; background: var(--elevated); }
+    .tk-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); border-radius: 99px; background: var(--accent); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+    .tk-filter { position: relative; min-height: 34px; padding: 0 2px; border: 0; background: none; display: flex; align-items: center; justify-content: center; gap: 5px; font: 600 12px 'Inter', system-ui, sans-serif; color: var(--muted); cursor: pointer; white-space: nowrap; transition: color .2s; }
+    .tk-filter b { font-size: 10px; opacity: .75; }
+    .tk-filter.is-active { color: #fff; }
+
+    .tk-bar { display: flex; gap: 8px; }
+    .tk-input, .tk-fields select, .tk-fields input { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--elevated); color: var(--text); font: 500 13px 'Inter', system-ui, sans-serif; outline: none; transition: border-color .2s, box-shadow .2s; }
+    .tk-input { flex: 1; }
+    .tk-input:focus, .tk-fields select:focus, .tk-fields input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .tk-btn { position: relative; flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; border: 1px solid var(--border); background: var(--elevated); color: var(--muted); cursor: pointer; transition: transform .12s, background-color .2s, color .2s, border-color .2s; }
+    .tk-btn:active { transform: scale(.92); }
+    .tk-btn[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+    .tk-btn.has-value::after { content: ''; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .tk-btn.tk-add { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .tk-detail { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+    .tk-detail > div { overflow: hidden; min-height: 0; }
+    .tk-detail.is-open { grid-template-rows: 1fr; opacity: 1; }
+    .tk-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; padding: 12px 3px 3px; }
+    .tk-fields label, .tk-label-row { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 600; color: var(--muted); }
+    .tk-label-row { display: flex; justify-content: space-between; }
+    .tk-label-row label { margin: 0; }
+    .tk-label-row button { border: 0; background: none; padding: 0; font-size: 11px; font-weight: 700; color: var(--accent); cursor: pointer; }
+    .tk-wide { grid-column: 1 / -1; }
+    @media (min-width: 640px) {
+      .tk-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .tk-fields > .tk-cat { grid-column: auto; }
+    }
+    @media (max-width: 639px) { .tk-fields > .tk-cat { grid-column: 1 / -1; } }
+
+    #tasks-full-list { position: relative; }
+    .tk-group { display: flex; align-items: center; gap: 8px; margin: 14px 2px 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .tk-group:first-child { margin-top: 0; }
+    .tk-group::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .tk-group.is-overdue { color: #ef4444; }
+    .tk-row { position: relative; display: flex; align-items: flex-start; gap: 4px; margin-bottom: 8px; padding: 8px 6px 8px 4px; border-radius: 16px; border: 1px solid var(--border); background: var(--elevated); overflow: hidden; transition: border-color .2s, background-color .3s, box-shadow .2s; }
+    .tk-row::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: transparent; }
+    .tk-row.is-soon::before { background: #f59e0b; }
+    .tk-row.is-overdue { border-color: rgba(239, 68, 68, .45); }
+    .tk-row.is-overdue::before { background: #ef4444; }
+    .tk-row.is-done { background: transparent; }
+    @media (hover: hover) {
+      .tk-row:hover { border-color: var(--accent); box-shadow: 0 6px 18px rgba(0, 0, 0, .14); }
+      .tk-btn:hover { border-color: var(--accent); }
+    }
+    .tk-check, .tk-act { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 10px; transition: color .2s, background-color .2s, transform .12s; }
+    .tk-check:active, .tk-act:active { transform: scale(.85); }
+    .tk-act:hover { color: var(--accent); background: var(--accent-soft); }
+    .tk-act.tk-del:hover { color: #ef4444; background: rgba(239, 68, 68, .12); }
+    .tk-box { position: relative; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--muted); transition: background-color .25s, border-color .25s; }
+    .tk-box svg { width: 14px; height: 14px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 18; stroke-dashoffset: 18; transition: stroke-dashoffset .3s ease .05s; }
+    .is-done .tk-box { background: var(--sage); border-color: var(--sage); }
+    .is-done .tk-box svg { stroke-dashoffset: 0; }
+    .is-popping .tk-box { animation: tkPop .4s ease; }
+    .is-popping .tk-box::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--sage); animation: tkRing .45s ease-out forwards; }
+    @keyframes tkPop { 40% { transform: scale(1.25); } 70% { transform: scale(.95); } }
+    @keyframes tkRing { from { transform: scale(.7); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+    .tk-body { flex: 1; min-width: 0; padding-top: 8px; }
+    .tk-title { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+    .tk-title span { background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0% 1.5px; transition: background-size .4s ease, color .3s; }
+    .is-done .tk-title span { color: var(--muted); background-size: 100% 1.5px; }
+    .tk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 5px; font-size: 11px; color: var(--muted); }
+    .tk-meta span { display: inline-flex; align-items: center; gap: 4px; }
+    .tk-meta svg { width: 12px; height: 12px; }
+    .tk-meta .tk-time { font-family: 'JetBrains Mono', monospace; color: var(--accent); }
+    .tk-meta .text-red-500 { color: #ef4444; }
+    .tk-meta .text-amber-600 { color: #d97706; background: rgba(245, 158, 11, .15); }
+    .tk-actions { display: flex; flex: none; }
+    .tk-actions svg { width: 15px; height: 15px; }
+    .tk-row.is-new { animation: tkFlash 1.4s ease; }
+    @keyframes tkFlash { 0%, 35% { background-color: var(--accent-soft); border-color: var(--accent); } }
+    .tk-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 36px 16px; text-align: center; font-size: 12px; color: var(--muted); }
+    .tk-empty svg { width: 34px; height: 34px; color: var(--accent); }
+    @media (prefers-reduced-motion: reduce) {
+      #subview-day-tasks, #subview-day-tasks *, #subview-day-tasks *::after { animation: none !important; transition: none !important; }
+    }
   </style>
   <link rel="stylesheet" href="vendor/app.css" />
 </head>
@@ -349,35 +432,64 @@
 
       <!-- SUB-VIEW 1.2: TASKS -->
       <div id="subview-day-tasks" class="subview-day hidden space-y-5 animate-view">
-        <div class="rounded-3xl bg-pebble-card border border-pebble-border p-5 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="rounded-3xl bg-pebble-card border border-pebble-border p-4 shadow-sm space-y-3.5">
+          <div>
             <h3 class="font-bold text-lg" data-i18n="allTasksTitle">Daftar Tugas & To-Do</h3>
-            <div class="flex items-center gap-1.5 bg-pebble-elevated p-1 rounded-full">
-              <button onclick="setTaskFilter('all')" data-tfilter="all" class="tfilter-btn px-3 py-1 rounded-full text-xs font-semibold" data-i18n="filterAll">Semua</button>
-              <button onclick="setTaskFilter('today')" data-tfilter="today" class="tfilter-btn px-3 py-1 rounded-full text-xs font-semibold" data-i18n="filterToday">Hari Ini</button>
-              <button onclick="setTaskFilter('active')" data-tfilter="active" class="tfilter-btn px-3 py-1 rounded-full text-xs font-semibold" data-i18n="filterActive">Aktif</button>
-              <button onclick="setTaskFilter('done')" data-tfilter="done" class="tfilter-btn px-3 py-1 rounded-full text-xs font-semibold" data-i18n="filterDone">Selesai</button>
-            </div>
+            <p id="tk-summary" class="tk-summary" aria-live="polite"></p>
+            <div class="tk-progress" aria-hidden="true"><i id="tk-progress-fill"></i></div>
+          </div>
+
+          <div class="tk-filters">
+            <span id="tk-pill" class="tk-pill" aria-hidden="true"></span>
+            <button type="button" onclick="setTaskFilter('all')" data-tfilter="all" class="tfilter-btn tk-filter"><span data-i18n="filterAll">Semua</span><b></b></button>
+            <button type="button" onclick="setTaskFilter('today')" data-tfilter="today" class="tfilter-btn tk-filter"><span data-i18n="filterToday">Hari Ini</span><b></b></button>
+            <button type="button" onclick="setTaskFilter('active')" data-tfilter="active" class="tfilter-btn tk-filter"><span data-i18n="filterActive">Aktif</span><b></b></button>
+            <button type="button" onclick="setTaskFilter('done')" data-tfilter="done" class="tfilter-btn tk-filter"><span data-i18n="filterDone">Selesai</span><b></b></button>
           </div>
 
           <!-- Quick Add Task Inline Form -->
-          <form onsubmit="handleInlineAddTask(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input type="text" id="inline-task-title" data-i18n-placeholder="taskInputPlaceholder" placeholder="Tulis tugas baru..." required
-              class="sm:col-span-5 px-3.5 py-2.5 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs focus:outline-none focus:border-pebble-accent" />
-            <select id="inline-task-cat" class="sm:col-span-2 px-3 py-2.5 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs focus:outline-none">
-              <option value="personal" data-i18n="optPersonal">Pribadi</option>
-              <option value="work" data-i18n="optWork">Kerja</option>
-              <option value="health" data-i18n="optHealth">Kesehatan</option>
-            </select>
-            <input type="date" id="inline-task-date" class="sm:col-span-2 px-3 py-2.5 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs font-mono focus:outline-none" />
-            <input type="time" step="1" id="inline-task-time" class="sm:col-span-2 px-3 py-2.5 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs font-mono focus:outline-none" />
-            <button type="submit" class="sm:col-span-1 px-4 py-2.5 rounded-2xl bg-pebble-accent text-white text-xs font-bold hover:opacity-90">+</button>
-            <label class="sm:col-span-3 flex items-center gap-2 text-[11px] font-semibold text-pebble-muted"><span data-i18n="deadlineLabel">Tenggat (opsional)</span></label>
-            <input type="datetime-local" id="inline-task-deadline" class="sm:col-span-4 px-3 py-2.5 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs font-mono focus:outline-none" />
-            <button type="button" onclick="document.getElementById('inline-task-deadline').value=''" class="sm:col-span-2 px-3 py-2.5 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs font-bold" data-i18n="clearDeadlineBtn">Kosongkan</button>
+          <form onsubmit="handleInlineAddTask(event)" oninput="tkDetailState()">
+            <div class="tk-bar">
+              <input type="text" id="inline-task-title" data-i18n-placeholder="taskInputPlaceholder" placeholder="Tulis tugas baru..." required class="tk-input" />
+              <button type="button" id="tk-more" class="tk-btn" onclick="tkToggleDetail()" aria-expanded="false" aria-controls="tk-detail">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+              </button>
+              <button type="submit" id="tk-add" class="tk-btn tk-add">
+                <i data-lucide="plus" class="w-5 h-5"></i>
+              </button>
+            </div>
+            <div id="tk-detail" class="tk-detail" inert>
+              <div>
+                <div class="tk-fields">
+                  <div class="tk-cat">
+                    <label for="inline-task-cat" data-i18n="categoryLabel">Kategori</label>
+                    <select id="inline-task-cat">
+                      <option value="personal" data-i18n="optPersonal">Pribadi</option>
+                      <option value="work" data-i18n="optWork">Kerja</option>
+                      <option value="health" data-i18n="optHealth">Kesehatan</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="inline-task-date" data-i18n="dateLabel">Tanggal</label>
+                    <input type="date" id="inline-task-date" />
+                  </div>
+                  <div>
+                    <label for="inline-task-time" data-i18n="timeSecLabel">Waktu (Detik)</label>
+                    <input type="time" step="1" id="inline-task-time" />
+                  </div>
+                  <div class="tk-wide">
+                    <div class="tk-label-row">
+                      <label for="inline-task-deadline" data-i18n="deadlineLabel">Tenggat (opsional)</label>
+                      <button type="button" onclick="document.getElementById('inline-task-deadline').value=''; tkDetailState()" data-i18n="clearDeadlineBtn">Kosongkan</button>
+                    </div>
+                    <input type="datetime-local" id="inline-task-deadline" />
+                  </div>
+                </div>
+              </div>
+            </div>
           </form>
 
-          <div id="tasks-full-list" class="space-y-2.5 pt-1"></div>
+          <div id="tasks-full-list"></div>
         </div>
       </div>
 
@@ -2643,56 +2755,166 @@
       renderTasksView();
     }
 
+    let tkShown = false, tkFilterShown = null, tkKnownIds = new Set();
+    const tkMotion = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function tkToggleDetail() {
+      const box = document.getElementById('tk-detail');
+      const open = box.classList.toggle('is-open');
+      box.inert = !open;
+      document.getElementById('tk-more').setAttribute('aria-expanded', String(open));
+    }
+
+    // Titik penanda pada tombol detail bila ada isian tersembunyi yang akan ikut tersimpan
+    function tkDetailState() {
+      const v = id => document.getElementById(id)?.value || '';
+      const date = v('inline-task-date');
+      document.getElementById('tk-more')?.classList.toggle('has-value',
+        !!(v('inline-task-time') || v('inline-task-deadline') || v('inline-task-cat') !== 'personal' || (date && date !== getLocalDateISO())));
+    }
+
+    function tkDateLabel(iso) {
+      const offset = n => { const d = new Date(); d.setDate(d.getDate() + n); return getLocalDateISO(d); };
+      if (iso === offset(0)) return L('Hari ini', 'Today');
+      if (iso === offset(1)) return L('Besok', 'Tomorrow');
+      if (iso === offset(-1)) return L('Kemarin', 'Yesterday');
+      const [y, m, d] = String(iso).split('-').map(Number);
+      const month = (state.lang === 'en' ? BULAN_EN : BULAN_ID)[m - 1];
+      if (!month) return escapeHtml(iso);
+      return `${d} ${month.slice(0, 3)}${y === new Date().getFullYear() ? '' : ' ' + y}`;
+    }
+
+    function tkRow(item) {
+      const d = deadlineMoment(item);
+      const overdue = isOverdue(item);
+      const soon = !overdue && !item.done && d && d.getTime() - Date.now() < 48 * 3600 * 1000;
+      const cats = { personal: L('Pribadi', 'Personal'), work: L('Kerja', 'Work'), health: L('Kesehatan', 'Health') };
+      const types = { reminder: ['bell', L('Pengingat', 'Reminder')], event: ['calendar', L('Jadwal', 'Event')] };
+      const type = types[item.type];
+      const time = String(item.time || '').replace(/^(\d\d:\d\d):00$/, '$1');
+      const toggleLabel = item.done ? L('Batalkan selesai', 'Mark as not done') : L('Tandai selesai', 'Mark as done');
+      return `
+        <div class="tk-row ${item.done ? 'is-done' : ''} ${overdue ? 'is-overdue' : ''} ${soon ? 'is-soon' : ''}" data-tk="${escapeHtml(item.id)}">
+          <button type="button" class="tk-check" onclick="tkToggle(this)" aria-pressed="${!!item.done}" aria-label="${toggleLabel}">
+            <span class="tk-box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+          </button>
+          <div class="tk-body">
+            <p class="tk-title"><span>${escapeHtml(item.title)}</span></p>
+            <div class="tk-meta">
+              ${type ? `<span><i data-lucide="${type[0]}"></i>${type[1]}</span>` : ''}
+              <span>${cats[item.category] || escapeHtml(item.category || cats.personal)}</span>
+              <span>${tkDateLabel(item.date || todayISO)}</span>
+              ${time ? `<span class="tk-time"><i data-lucide="clock"></i>${escapeHtml(time)}</span>` : ''}
+              ${deadlineChip(item)}
+            </div>
+          </div>
+          <div class="tk-actions">
+            <button type="button" class="tk-act" onclick="openEditItemModal(this.closest('[data-tk]').dataset.tk)" aria-label="Edit" title="Edit"><i data-lucide="pencil"></i></button>
+            <button type="button" class="tk-act tk-del" onclick="tkDelete(this)" aria-label="${L('Hapus', 'Delete')}" title="${L('Hapus', 'Delete')}"><i data-lucide="trash-2"></i></button>
+          </div>
+        </div>`;
+    }
+
+    function tkToggle(btn) {
+      const row = btn.closest('[data-tk]');
+      if (row.dataset.busy) return;
+      row.dataset.busy = '1';
+      const id = row.dataset.tk;
+      const done = row.classList.toggle('is-done');
+      btn.setAttribute('aria-pressed', String(done));
+      if (done) row.classList.add('is-popping');
+      // Beri waktu animasi centang sebelum baris pindah urutan
+      setTimeout(() => { if (find('items', id)) toggleItemDone(id); }, tkMotion() ? 450 : 0);
+    }
+
+    function tkDelete(btn) {
+      const row = btn.closest('[data-tk]');
+      if (row.dataset.busy) return;
+      row.dataset.busy = '1';
+      const id = row.dataset.tk;
+      if (!tkMotion() || !row.animate) return deleteItem(id);
+      row.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-40px)' }],
+        { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = () => deleteItem(id);
+    }
+
     function renderTasksView() {
-      document.querySelectorAll('.tfilter-btn').forEach(btn => {
-        if (btn.dataset.tfilter === state.taskFilter) {
-          btn.classList.add('bg-pebble-accent', 'text-white');
-          btn.classList.remove('text-pebble-muted');
-        } else {
-          btn.classList.remove('bg-pebble-accent', 'text-white');
-          btn.classList.add('text-pebble-muted');
-        }
-      });
-
-      const dateInp = document.getElementById('inline-task-date');
-      if (dateInp && !dateInp.value) dateInp.value = getLocalDateISO();
-
       const listEl = document.getElementById('tasks-full-list');
       if (!listEl) return;
 
-      let filtered = [...state.items];
-      if (state.taskFilter === 'today') filtered = filtered.filter(i => (i.date || todayISO) === getLocalDateISO());
-      if (state.taskFilter === 'active') filtered = filtered.filter(i => !i.done);
-      if (state.taskFilter === 'done') filtered = filtered.filter(i => i.done);
+      const today = getLocalDateISO();
+      const views = {
+        all: state.items,
+        today: state.items.filter(i => (i.date || todayISO) === today),
+        active: state.items.filter(i => !i.done),
+        done: state.items.filter(i => i.done)
+      };
+      const filter = views[state.taskFilter] ? state.taskFilter : 'all';
 
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-pebble-muted text-center py-8">${t('emptyTasks')}</p>`;
-        return;
+      document.querySelectorAll('.tfilter-btn').forEach((btn, index) => {
+        const active = btn.dataset.tfilter === filter;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+        btn.querySelector('b').textContent = views[btn.dataset.tfilter].length;
+        if (active) document.getElementById('tk-pill').style.transform = `translateX(${index * 100}%)`;
+      });
+
+      const total = state.items.length;
+      const doneCount = views.done.length;
+      const lateCount = state.items.filter(isOverdue).length;
+      document.getElementById('tk-summary').innerHTML = !total ? L('Belum ada tugas', 'No tasks yet')
+        : L(`${doneCount} dari ${total} selesai`, `${doneCount} of ${total} done`) +
+          (lateCount ? ` · <span class="is-alert">${lateCount} ${L('lewat tenggat', 'overdue')}</span>` : '');
+      document.getElementById('tk-progress-fill').style.transform = `scaleX(${total ? doneCount / total : 0})`;
+
+      const dateInp = document.getElementById('inline-task-date');
+      if (dateInp && !dateInp.value) dateInp.value = today;
+      document.getElementById('tk-more').setAttribute('aria-label', L('Detail tugas', 'Task details'));
+      document.getElementById('tk-add').setAttribute('aria-label', L('Tambah tugas', 'Add task'));
+      tkDetailState();
+
+      const visible = listEl.offsetParent !== null;
+      const animate = visible && tkMotion() && !!listEl.animate;
+      const fresh = !tkShown || tkFilterShown !== filter;
+      const oldTops = new Map();
+      if (animate && !fresh) listEl.querySelectorAll('[data-flip]').forEach(el => oldTops.set(el.dataset.flip, el.offsetTop));
+
+      const filtered = [...views[filter]].sort(deadlineSort);
+      if (!filtered.length) {
+        const msg = filter === 'done' ? L('Belum ada tugas yang selesai.', 'Nothing completed yet.')
+          : filter === 'active' && total ? L('Semua tugas sudah beres.', 'All tasks are done.')
+          : filter === 'today' && total ? L('Tidak ada tugas untuk hari ini.', 'Nothing for today.')
+          : t('emptyTasks');
+        listEl.innerHTML = `<div class="tk-empty"><i data-lucide="${filter === 'active' && total ? 'party-popper' : 'clipboard-list'}"></i><p>${msg}</p></div>`;
+      } else {
+        const groups = [
+          ['overdue', L('Lewat tenggat', 'Overdue'), filtered.filter(isOverdue)],
+          ['open', L('Perlu dikerjakan', 'To do'), filtered.filter(i => !i.done && !isOverdue(i))],
+          ['done', L('Selesai', 'Done'), filtered.filter(i => i.done)]
+        ].filter(g => g[2].length);
+        listEl.innerHTML = groups.map(([key, label, items]) =>
+          (groups.length > 1 ? `<h4 class="tk-group is-${key}" data-flip="group-${key}">${label} · ${items.length}</h4>` : '') +
+          items.map(tkRow).join('')).join('');
       }
+      listEl.querySelectorAll('.tk-row').forEach(el => el.dataset.flip = 'row-' + el.dataset.tk);
+      refreshIcons();
 
-      filtered.sort(deadlineSort);
-      listEl.innerHTML = filtered.map(item => `
-        <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-pebble-elevated/60 border border-pebble-border">
-          <div class="flex items-center gap-3 min-w-0">
-            <button onclick="toggleItemDone('${item.id}')" class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${item.done ? 'bg-pebble-sage border-pebble-sage text-white' : 'border-pebble-muted'}">
-              ${item.done ? '✓' : ''}
-            </button>
-            <div class="min-w-0">
-              <p class="text-xs sm:text-sm font-semibold truncate ${item.done ? 'line-through text-pebble-muted' : ''}">${escapeHtml(item.title)}</p>
-              <div class="flex flex-wrap items-center gap-2 text-[11px] text-pebble-muted mt-0.5">
-                <span class="px-2 py-0.5 rounded-full bg-pebble-card">${item.category}</span>
-                <span class="font-mono">${item.date || todayISO}</span>
-                ${item.time ? `<span class="font-mono text-pebble-accent">⏰ ${item.time}</span>` : ''}
-                ${deadlineChip(item)}
-              </div>
-            </div>
-          </div>
-          <span class="flex items-center shrink-0">
-            <button onclick="openEditItemModal('${item.id}')" class="p-1.5 rounded-xl text-pebble-muted hover:text-pebble-accent" title="Edit">✎</button>
-            <button onclick="deleteItem('${item.id}')" class="p-1.5 rounded-xl text-pebble-muted hover:text-red-400">✕</button>
-          </span>
-        </div>
-      `).join('');
+      if (animate) {
+        let order = 0;
+        listEl.querySelectorAll('[data-flip]').forEach(el => {
+          const old = oldTops.get(el.dataset.flip);
+          if (old === undefined) {
+            el.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }],
+              { duration: 300, delay: fresh ? Math.min(order++, 8) * 45 : 0, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+            if (!fresh && el.dataset.tk && !tkKnownIds.has(el.dataset.tk)) el.classList.add('is-new');
+          } else if (old !== el.offsetTop) {
+            el.animate([{ transform: `translateY(${old - el.offsetTop}px)` }, { transform: 'none' }],
+              { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' });
+          }
+        });
+      }
+      tkKnownIds = new Set(state.items.map(i => i.id));
+      tkShown = visible;
+      tkFilterShown = filter;
     }
 
     function handleInlineAddTask(e) {
