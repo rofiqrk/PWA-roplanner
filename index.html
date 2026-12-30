@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0A5CFF" />
+  <meta name="theme-color" content="#1B1715" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="RoPlanner" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
-  <link rel="apple-touch-icon" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>RoPlanner — Precision Life Planner</title>
 
   <script defer src="vendor/lucide.min.js"></script>
@@ -225,6 +225,9 @@
     html.light .bn button.is-active { background: #fff6ec; }
     .fab { bottom: calc(88px + env(safe-area-inset-bottom)); }
 
+    .wordmark { margin: 0; font-size: 24px; font-weight: 400; line-height: 1; letter-spacing: -.04em; color: var(--text); }
+    .wordmark b { font-weight: 800; }
+
     /* Tambah Cepat */
     .qa-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 16px; background: var(--elevated); }
     .qa-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -256,9 +259,7 @@
       <!-- Brand Name (No Top-Left Profile Icon) -->
       <div class="flex items-center cursor-pointer shrink-0" onclick="switchMainPillar('day', 'today')">
         <div>
-          <h1 class="font-extrabold text-lg sm:text-xl tracking-tight leading-none text-pebble-text">
-            Ro<span class="text-pebble-accent">Planner</span>
-          </h1>
+          <h1 class="wordmark" aria-label="RoPlanner"><b>ro</b>planner</h1>
           <p class="text-[11px] text-pebble-muted mt-0.5 hidden sm:block" data-i18n="appSubtitle">Perencana Hidup & Waktu Presisi</p>
         </div>
       </div>
@@ -2326,6 +2327,8 @@
         if (sunIcon) sunIcon.classList.remove('hidden');
         if (moonIcon) moonIcon.classList.add('hidden');
       }
+      // Warna bilah status mengikuti tema
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', state.theme === 'light' ? '#F6F2EC' : '#1B1715');
     }
 
     function toggleTheme() {

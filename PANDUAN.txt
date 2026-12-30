@@ -73,3 +73,4 @@ PEMBARUAN 31 DESEMBER 2026
 - Navigasi bawah baru; "Hari Ini" di navigasi menjadi "Dashboard".
 - Label tenggat dirapikan.
 - Tambah Cepat dipisah: Tugas (tanggal, tenggat), Agenda (tanggal, waktu), Catatan.
+- Logo aplikasi baru (huruf r) dan tulisan "roplanner" di kiri atas.

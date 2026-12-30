@@ -1,8 +1,11 @@
 // Naikkan versi CACHE setiap kali ada berkas yang diubah, agar pengguna mendapat versi baru
-const CACHE = 'roplanner-20261231-geser-dan-navigasi';
+const CACHE = 'roplanner-20261231-logo-baru';
 const ASSETS = [
   "./",
   "icons/icon.svg",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/apple-touch-icon.png",
   "index.html",
   "manifest.webmanifest",
   "vendor/app.css",
