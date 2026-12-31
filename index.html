@@ -244,6 +244,17 @@
     .hb-group span { margin-left: auto; font-size: 11px; color: var(--muted); }
     .hb-empty { margin: 0; font-size: 12px; color: var(--muted); }
 
+    /* Layar ringkas "Hari Ini" */
+    #mini { position: fixed; inset: 0; z-index: 45; overflow-y: auto; background: var(--bg); padding: calc(16px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom)); }
+    #mini.hidden { display: none; }
+    .mini-box { max-width: 420px; margin: 0 auto; }
+    .mini-box .view-head { margin-bottom: 14px; }
+    .mini-box h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .mini-box .tk-row { align-items: center; padding-right: 12px; }
+    .mini-box .tk-body { padding: 0; }
+    .mini-when { flex: none; font: 600 11px 'JetBrains Mono', monospace; color: var(--muted); }
+    .tk-row.is-overdue .mini-when { color: #ef4444; }
+
     /* Tambah Cepat */
     .qa-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 16px; background: var(--elevated); }
     .qa-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -486,6 +497,9 @@
               <i data-lucide="calendar-check" class="w-4 h-4 text-pebble-accent"></i>
               <span>Agenda, Tugas & Kebiasaan Hari Ini</span>
             </h3>
+            <button type="button" id="mini-open" onclick="openMini()" class="w-8 h-8 ml-auto mr-2 shrink-0 rounded-full bg-pebble-elevated hover:bg-pebble-accent hover:text-white flex items-center justify-center transition-colors">
+              <i data-lucide="list-checks" class="w-4 h-4"></i>
+            </button>
             <button onclick="openQuickAddModal('agenda')" class="w-8 h-8 rounded-full bg-pebble-elevated hover:bg-pebble-accent hover:text-white flex items-center justify-center transition-colors">
               <i data-lucide="plus" class="w-4 h-4"></i>
             </button>
@@ -1052,6 +1066,20 @@
       <span data-i18n="navNotes">Catatan</span>
     </button>
   </nav>
+
+  <!-- Layar ringkas "Hari Ini" (pintasan ikon aplikasi) -->
+  <div id="mini" class="hidden" role="dialog" aria-modal="true" aria-labelledby="mini-title">
+    <div class="mini-box">
+      <div class="view-head">
+        <div>
+          <h2 id="mini-title">Hari Ini</h2>
+          <p id="mini-sub" class="tk-summary"></p>
+        </div>
+        <button type="button" id="mini-close" class="tk-btn" onclick="closeMini()"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="mini-list"></div>
+    </div>
+  </div>
 
   <!-- ==================== MODAL 1: UNIVERSAL QUICK ADD ==================== -->
   <div id="quick-add-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -2544,6 +2572,7 @@
       renderTodayDashboard();
       renderHealthViews();
       renderHomeViews();
+      renderMini();
       refreshIcons();
     }
 
@@ -4066,6 +4095,93 @@
       e.target.reset(); commit();
     }
 
+    // ==================== LAYAR RINGKAS "HARI INI" ====================
+    const miniOpen = () => !document.getElementById('mini').classList.contains('hidden');
+    function openMini(push = true) {
+      document.getElementById('mini').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      if (push) history.pushState({ mini: true }, ''); // tombol "kembali" HP menutup layar ini
+      renderMini();
+    }
+    function hideMini() {
+      document.getElementById('mini').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    function closeMini() {
+      if (history.state?.mini) return history.back();
+      history.replaceState(null, '', location.pathname);
+      hideMini();
+    }
+    window.addEventListener('popstate', hideMini);
+
+    function renderMini() {
+      if (!miniOpen()) return;
+      const today = getLocalDateISO();
+      const rows = [];
+      state.items.forEach(i => {
+        const todays = itemOccursOn(i, today);
+        if (todays ? itemDoneOn(i, today) : (i.done || i.repeat === 'weekly' || !i.deadline)) return;
+        const late = i.repeat !== 'weekly' && isOverdue(i);
+        const due = String(i.deadline || '');
+        if (!todays && !late && due.slice(0, 10) !== today) return;
+        const time = i.time || (due.slice(0, 10) === today ? due.slice(11) : '');
+        rows.push({ kind: 'item', id: i.id, title: i.title, late,
+          sort: due && due.slice(0, 10) < today ? '!' + due : time || '98',
+          when: late ? L('Lewat', 'Late') : time.slice(0, 5) });
+      });
+      const buckets = { morning: ['99-1', L('Pagi', 'Morning')], allday: ['99-2', L('Harian', 'Daily')], evening: ['99-3', L('Malam', 'Evening')] };
+      state.habits.filter(h => !(h.doneDates || []).includes(today)).forEach(h => {
+        const [sort, when] = buckets[h.bucket] || buckets.allday;
+        rows.push({ kind: 'habit', id: h.id, title: h.title, sort, when });
+      });
+      rows.sort((a, b) => a.sort.localeCompare(b.sort));
+
+      document.getElementById('mini-title').textContent = L('Hari Ini', 'Today');
+      document.getElementById('mini-sub').textContent = `${formatReadableDate(today)} · ${rows.length} ${L('tersisa', 'left')}`;
+      document.getElementById('mini-close').setAttribute('aria-label', L('Buka aplikasi', 'Open app'));
+      document.getElementById('mini-list').innerHTML = rows.map(r => `
+        <div class="tk-row ${r.kind === 'habit' ? 'is-square' : ''} ${r.late ? 'is-overdue' : ''}" data-kind="${r.kind}" data-id="${escapeHtml(r.id)}">
+          <button type="button" class="tk-check" onclick="miniCheck(this)" aria-pressed="false" aria-label="${L('Tandai selesai', 'Mark as done')}">
+            <span class="tk-box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+          </button>
+          <div class="tk-body"><p class="tk-title"><span>${escapeHtml(r.title)}</span></p></div>
+          <span class="mini-when">${escapeHtml(r.when)}</span>
+        </div>`).join('') || `<div class="tk-empty"><i data-lucide="party-popper"></i><p>${L('Semua untuk hari ini sudah selesai.', 'Everything for today is done.')}</p></div>`;
+      refreshIcons();
+    }
+
+    // Balik status selesai untuk hari ini (dipakai centang dan Urungkan)
+    function miniToggle(kind, id, today) {
+      if (kind === 'habit') return toggleHabitDate(id, today);
+      const item = find('items', id);
+      if (!item) return;
+      if (item.repeat !== 'weekly') return toggleItemDone(id);
+      const dates = new Set(item.doneDates || []);
+      if (dates.has(today)) dates.delete(today); else dates.add(today);
+      item.doneDates = [...dates];
+      commit();
+    }
+
+    function miniCheck(btn) {
+      const row = btn.closest('[data-kind]');
+      if (row.dataset.busy) return;
+      row.dataset.busy = '1';
+      const { kind, id } = row.dataset;
+      const today = getLocalDateISO();
+      row.classList.add('is-done', 'is-popping');
+      btn.setAttribute('aria-pressed', 'true');
+      setTimeout(() => {
+        miniToggle(kind, id, today);
+        const box = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto px-4 py-2 rounded-2xl bg-pebble-card border border-pebble-accent shadow-lg text-xs font-semibold flex items-center gap-2 animate-view';
+        el.innerHTML = `<span>${L('Selesai', 'Done')}</span><button type="button" class="undo-btn">${L('Urungkan', 'Undo')}</button>`;
+        el.querySelector('button').onclick = () => { el.remove(); miniToggle(kind, id, today); };
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 5000);
+      }, tkMotion() ? 450 : 0);
+    }
+
     // ==================== TAMBAH CEPAT & PROFIL ====================
     let qaType = 'task', qaColor = 'default', qaEditId = null, qaNoteId = null, qaVisionId = null;
     const mark = (sel, attr, val) => document.querySelectorAll(sel).forEach(b => b.style.outline = b.dataset[attr] === val ? '2px solid var(--accent)' : 'none');
@@ -4459,6 +4575,7 @@
       renderVoiceNotes();
       renderVisionBoard();
       document.querySelectorAll('.sw-hint').forEach(p => p.textContent = L('Geser ke kanan untuk edit, ke kiri untuk hapus', 'Swipe right to edit, left to delete'));
+      renderMini();
       refreshIcons();
     }
 
@@ -4478,6 +4595,8 @@
       window.addEventListener('focus', () => refreshDailyHealthChecklists());
       refreshIcons();
       hideBootSkeleton();
+      document.getElementById('mini-open')?.setAttribute('aria-label', L('Layar ringkas Hari Ini', 'Compact Today view'));
+      if (new URLSearchParams(location.search).get('view') === 'today') openMini(false);
     }
 
     if (document.readyState === 'loading') {
