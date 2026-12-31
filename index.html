@@ -2128,6 +2128,9 @@
       return new Date(y, (m || 1) - 1, d || 1);
     }
     function itemOccursOn(item, iso) {
+      if (item.repeat === 'daily') {
+        return !item.date || iso >= item.date;
+      }
       if (item.repeat === 'weekly' && Number.isInteger(item.repeatDow)) {
         if (item.date && iso < item.date) return false;
         return parseISODate(iso).getDay() === item.repeatDow;
@@ -2135,10 +2138,10 @@
       return (item.date || getLocalDateISO()) === iso;
     }
     function itemDoneOn(item, iso) {
-      return item.repeat === 'weekly' ? (item.doneDates || []).includes(iso) : !!item.done;
+      return item.repeat ? (item.doneDates || []).includes(iso) : !!item.done;
     }
     function nextOccurrenceISO(item, fromISO) {
-      if (item.repeat !== 'weekly') return item.date || fromISO;
+      if (!item.repeat) return item.date || fromISO;
       const d = parseISODate(fromISO);
       for (let k = 0; k < 8; k++) {
         d.setDate(d.getDate() + 1);
@@ -2293,6 +2296,23 @@
       };
     }
 
+    function belajarHarianItems() {
+      return [
+        {
+          id: 'belajar-bahasa-inggris-harian', seedKey: 'belajar-bahasa-inggris-harian',
+          type: 'event', title: 'Belajar bahasa Inggris 30 menit', category: 'education',
+          date: '2027-01-01', time: '05:30:00', priority: 'medium', deadline: '',
+          done: false, reminded: false, repeat: 'daily', doneDates: [], remindedDates: []
+        },
+        {
+          id: 'belajar-excel-harian', seedKey: 'belajar-excel-harian',
+          type: 'event', title: 'Belajar Microsoft Excel 30 menit', category: 'education',
+          date: '2027-01-01', time: '20:00:00', priority: 'medium', deadline: '',
+          done: false, reminded: false, repeat: 'daily', doneDates: [], remindedDates: []
+        }
+      ];
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -2304,6 +2324,8 @@
           fresh.rencanaSertifikasiSeeded = true;
           fresh.goals = [targetExcelInggrisGoal()];
           fresh.targetExcelInggrisSeeded = true;
+          fresh.items = [...belajarHarianItems(), ...fresh.items];
+          fresh.belajarHarianSeeded = true;
           return fresh;
         }
         const parsed = JSON.parse(raw);
@@ -2414,6 +2436,13 @@
             merged.goals.unshift(targetExcelInggrisGoal());
           }
           merged.targetExcelInggrisSeeded = true;
+        }
+        if (!merged.belajarHarianSeeded) {
+          if (!Array.isArray(merged.items)) merged.items = [];
+          for (const it of belajarHarianItems().reverse()) {
+            if (!merged.items.some(i => i.seedKey === it.seedKey)) merged.items.unshift(it);
+          }
+          merged.belajarHarianSeeded = true;
         }
         return merged;
       } catch (e) {
@@ -2648,10 +2677,10 @@
         const diff = itemSec - nowSeconds;
 
         // Trigger exact alarm when diff === 0 and not yet reminded
-        const alreadyReminded = item.repeat === 'weekly'
+        const alreadyReminded = item.repeat
           ? (item.remindedDates || []).includes(todayStr) : item.reminded;
         if (diff <= 0 && diff > -300 && !alreadyReminded) {
-          if (item.repeat === 'weekly') {
+          if (item.repeat) {
             item.remindedDates = [...new Set([...(item.remindedDates || []), todayStr])];
           } else {
             item.reminded = true;
@@ -3052,7 +3081,7 @@
               ${opt.date === false ? '' : `<span>${tkDateLabel(item.date || todayISO)}</span>`}
               ${opt.priority ? `<span>${{ high: L('Prioritas tinggi', 'High priority'), medium: L('Prioritas sedang', 'Medium priority'), low: L('Prioritas rendah', 'Low priority') }[item.priority || 'medium'] || ''}</span>` : ''}
               ${time ? `<span class="tk-time"><i data-lucide="clock"></i>${escapeHtml(time)}</span>` : ''}
-              ${item.repeat === 'weekly' ? `<span><i data-lucide="repeat"></i>${L('Setiap ' + ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][item.repeatDow], 'Weekly')}</span>` : ''}
+              ${item.repeat ? `<span><i data-lucide="repeat"></i>${item.repeat === 'daily' ? L('Setiap hari', 'Daily') : L('Setiap ' + ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][item.repeatDow], 'Weekly')}</span>` : ''}
               ${deadlineChip(item)}
             </div>
           </div>
@@ -3077,7 +3106,7 @@
       const listEl = document.getElementById('agenda-list');
       if (!listEl) return;
       const today = getLocalDateISO();
-      const occ = i => i.repeat === 'weekly'
+      const occ = i => i.repeat
         ? (itemOccursOn(i, today) ? today : nextOccurrenceISO(i, today))
         : (i.date || today);
       const day = i => i.date || today;
@@ -3908,7 +3937,7 @@
     function toggleItemDone(id) {
       const x = find('items', id);
       if (!x) return;
-      if (x.repeat === 'weekly') {
+      if (x.repeat) {
         const today = getLocalDateISO();
         const iso = itemOccursOn(x, state.selectedDate) ? state.selectedDate
           : itemOccursOn(x, today) ? today : nextOccurrenceISO(x, today);
@@ -4378,7 +4407,7 @@
         selfcare: state.selfcare.map(x => ({ title: x.title, bucket: x.bucket, done: (x.doneDates || []).includes(today) })),
         supplements: state.supplements.map(x => ({ name: x.name, bucket: x.bucket, stock: x.stock, doseAmount: x.doseAmount, unit: x.unit, taken: (x.takenDates || []).includes(today) })),
         upcomingItems: state.items
-          .map(i => ({ ...i, _occ: i.repeat === 'weekly' ? nextOccurrenceISO(i, today) : (i.date || today) }))
+          .map(i => ({ ...i, _occ: i.repeat ? nextOccurrenceISO(i, today) : (i.date || today) }))
           .filter(i => i._occ > today)
           .sort((a, b) => (a._occ + (a.time || '')).localeCompare(b._occ + (b.time || '')))
           .slice(0, 50)
