@@ -79,3 +79,4 @@ PEMBARUAN 31 DESEMBER 2026
 - Menu makanan setiap hari mulai kosong.
 - Catatan dan Papan Visi bisa diedit dengan geser ke kanan.
 - Tampilan konsistensi kebiasaan dirapikan; ikon Dashboard diganti.
+- Font aplikasi diganti ke Archivo dengan ukuran dan ketebalan yang lebih tegas; tulisan roplanner tetap.
