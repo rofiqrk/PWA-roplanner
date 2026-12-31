@@ -228,6 +228,22 @@
     .wordmark { margin: 0; font-size: 24px; font-weight: 400; line-height: 1; letter-spacing: -.04em; color: var(--text); }
     .wordmark b { font-weight: 800; }
 
+    .view-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+    /* Konsistensi kebiasaan */
+    .hb-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .hb-day { padding: 8px 0; border-radius: 14px; border: 1px solid transparent; background: var(--elevated); text-align: center; line-height: 1.25; }
+    .hb-day.is-today { border-color: var(--accent); background: var(--accent-soft); }
+    .hb-day small { display: block; font-size: 10px; font-weight: 600; color: var(--muted); }
+    .hb-day strong { display: block; font-size: 13px; }
+    .hb-ring { position: relative; width: 30px; height: 30px; margin: 6px auto 0; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--sage) calc(var(--p) * 1%), var(--border) 0); }
+    .hb-ring::before { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--card); }
+    .hb-ring b { position: relative; font: 700 8px 'JetBrains Mono', monospace; }
+    .hb-group { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; font-weight: 700; }
+    .hb-group svg { width: 16px; height: 16px; color: var(--accent); }
+    .hb-group span { margin-left: auto; font-size: 11px; color: var(--muted); }
+    .hb-empty { margin: 0; font-size: 12px; color: var(--muted); }
+
     /* Tambah Cepat */
     .qa-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 16px; background: var(--elevated); }
     .qa-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -267,7 +283,7 @@
       <!-- Desktop 4 Main Pillars Navigation -->
       <nav class="hidden md:flex items-center gap-1 bg-pebble-card border border-pebble-border p-1 rounded-full">
         <button onclick="switchMainPillar('day')" data-pillar="day" class="pillar-nav-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5">
-          <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
           <span data-i18n="navDay">Dashboard</span>
         </button>
         <button onclick="switchMainPillar('health')" data-pillar="health" class="pillar-nav-btn px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5">
@@ -325,8 +341,9 @@
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
         <button onclick="switchSubTab('day', 'today')" data-sub="today" class="sub-btn-day px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0" data-i18n="subToday">Hari Ini</button>
         <button onclick="switchSubTab('day', 'tasks')" data-sub="tasks" class="sub-btn-day px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0" data-i18n="subTasks">Tugas</button>
-        <button onclick="switchSubTab('day', 'calendar')" data-sub="calendar" class="sub-btn-day px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0" data-i18n="subCalendar">Kalender</button>
+        <button onclick="switchSubTab('day', 'agenda')" data-sub="agenda" class="sub-btn-day px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0" data-i18n="subAgenda">Agenda</button>
         <button onclick="switchSubTab('day', 'work')" data-sub="work" class="sub-btn-day px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0" data-i18n="subWork">Kerja</button>
+        <button onclick="switchSubTab('day', 'calendar')" data-sub="calendar" class="sub-btn-day px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0" data-i18n="subCalendar">Kalender</button>
         <button onclick="switchSubTab('day', 'timer')" data-sub="timer" class="sub-btn-day px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0" data-i18n="subTimer">Timer</button>
       </div>
 
@@ -527,8 +544,7 @@
                     <label for="inline-task-cat" data-i18n="categoryLabel">Kategori</label>
                     <select id="inline-task-cat">
                       <option value="personal" data-i18n="optPersonal">Pribadi</option>
-                      <option value="work" data-i18n="optWork">Kerja</option>
-                      <option value="health" data-i18n="optHealth">Kesehatan</option>
+                      <option value="group" data-i18n="optGroup">Kelompok</option>
                     </select>
                   </div>
                   <div>
@@ -552,6 +568,21 @@
           </form>
 
           <div id="tasks-full-list"></div>
+          <p class="sw-hint"></p>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW: AGENDA & PENGINGAT -->
+      <div id="subview-day-agenda" class="subview-day hidden space-y-5 animate-view">
+        <div class="rounded-3xl bg-pebble-card border border-pebble-border p-4 shadow-sm space-y-3.5">
+          <div class="view-head">
+            <div>
+              <h3 class="font-bold text-lg">Agenda &amp; <span data-i18n="reminderWord">Pengingat</span></h3>
+              <p id="ag-summary" class="tk-summary"></p>
+            </div>
+            <button type="button" id="ag-add" class="tk-btn tk-add" onclick="openQuickAddModal('agenda')"><i data-lucide="plus" class="w-5 h-5"></i></button>
+          </div>
+          <div id="agenda-list"></div>
           <p class="sw-hint"></p>
         </div>
       </div>
@@ -711,19 +742,20 @@
       <!-- SUB-VIEW 2.1: HABITS TRACKER -->
       <div id="subview-health-habits" class="subview-health space-y-5 animate-view">
         <!-- 7-Day Consistency Tracker Card -->
-        <div class="rounded-3xl bg-pebble-card border border-pebble-border p-5 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
+        <div class="rounded-3xl bg-pebble-card border border-pebble-border p-4 shadow-sm space-y-3">
+          <div class="view-head">
             <div>
-              <h3 class="font-bold text-base" data-i18n="habitTrackerTitle">Pelacak Konsistensi Kebiasaan (7 Hari)</h3>
-              <p class="text-xs text-pebble-muted" data-i18n="habitTrackerSub">Pantau persentase penyelesaian kebiasaan sehat harianmu</p>
+              <h3 class="font-bold text-base" data-i18n="habitTrackerTitle">Konsistensi Kebiasaan</h3>
+              <p id="hb-summary" class="tk-summary"></p>
             </div>
-            <button onclick="openHealthItemModal('habit')" class="px-3.5 py-2 rounded-2xl bg-pebble-accent text-white text-xs font-bold" data-i18n="addHabitBtn">+ Kebiasaan</button>
+            <button type="button" id="hb-add" class="tk-btn tk-add" onclick="openHealthItemModal('habit')"><i data-lucide="plus" class="w-5 h-5"></i></button>
           </div>
-          <div id="habit-7day-grid" class="grid grid-cols-7 gap-2 pt-1"></div>
+          <div id="habit-7day-grid" class="hb-week"></div>
         </div>
 
         <!-- Morning / All Day / Evening Habits -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="habits-buckets-container"></div>
+        <p class="sw-hint"></p>
       </div>
 
       <!-- SUB-VIEW 2.2: SELF-CARE -->
@@ -917,7 +949,7 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <div class="flex items-center gap-2">
+              <div id="qa-color-box" class="flex items-center gap-2">
                 <span class="text-xs text-pebble-muted" data-i18n="colorLabel">Warna:</span>
                 <button type="button" onclick="selectGoalColor('amber')" data-gcolor="amber" class="gcolor-btn w-6 h-6 rounded-full border-2 border-pebble-accent bg-[#E08E55]/50"></button>
                 <button type="button" onclick="selectGoalColor('sage')" data-gcolor="sage" class="gcolor-btn w-6 h-6 rounded-full border border-transparent bg-[#7FA186]/50"></button>
@@ -960,6 +992,7 @@
         </div>
 
         <div id="notes-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <p class="sw-hint"></p>
       </div>
 
       <!-- SUB-VIEW 4.2: VOICE NOTES -->
@@ -990,19 +1023,20 @@
           </form>
         </div>
         <div id="vision-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <p class="sw-hint"></p>
       </div>
     </section>
   </main>
 
   <!-- ==================== FLOATING QUICK ADD (+) BUTTON ==================== -->
-  <button onclick="openQuickAddModal('task')" title="Quick Add (+)" class="fab fixed md:bottom-7 right-5 z-40 w-14 h-14 rounded-full bg-pebble-accent text-white shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform">
+  <button onclick="openQuickAddModal(state.activePillar === 'day' && state.activeSubTabs.day === 'agenda' ? 'agenda' : 'task')" title="Quick Add (+)" class="fab fixed md:bottom-7 right-5 z-40 w-14 h-14 rounded-full bg-pebble-accent text-white shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform">
     <i data-lucide="plus" class="w-6 h-6"></i>
   </button>
 
   <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
   <nav id="bottom-nav" class="bn md:hidden">
     <button onclick="switchMainPillar('day')" data-pillar="day" type="button" class="pillar-nav-btn-mobile">
-      <i data-lucide="sun"></i>
+      <i data-lucide="layout-dashboard"></i>
       <span data-i18n="navDay">Dashboard</span>
     </button>
     <button onclick="switchMainPillar('health')" data-pillar="health" type="button" class="pillar-nav-btn-mobile">
@@ -1023,7 +1057,7 @@
   <div id="quick-add-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-3xl bg-pebble-card border border-pebble-border p-5 sm:p-6 shadow-2xl space-y-4 animate-view">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-lg" data-i18n="quickAddTitle">Tambah Cepat</h3>
+        <h3 id="qa-heading" class="font-bold text-lg" data-i18n="quickAddTitle">Tambah Cepat</h3>
         <button onclick="closeQuickAddModal()" class="p-1.5 rounded-full bg-pebble-elevated hover:bg-pebble-border">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -1080,7 +1114,7 @@
             <label class="block text-xs font-medium text-pebble-muted mb-1" data-i18n="noteContentLabel">Isi Catatan</label>
             <textarea id="qa-note-body" rows="3" placeholder="Tulis catatan atau daftar poin..." class="w-full px-3.5 py-2.5 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs focus:outline-none focus:border-pebble-accent"></textarea>
           </div>
-          <div>
+          <div id="qa-checklist-box">
             <label class="block text-xs font-medium text-pebble-muted mb-1" data-i18n="checklistLabel">Daftar Checklist (pisahkan dengan koma, opsional)</label>
             <input type="text" id="qa-note-checklist" placeholder="Beli kopi, Kirim email, Olahraga" class="w-full px-3.5 py-2 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs" />
           </div>
@@ -1402,6 +1436,8 @@
         subTasks: 'Tugas',
         subCalendar: 'Kalender',
         subWork: 'Kerja',
+        subAgenda: 'Agenda',
+        reminderWord: 'Pengingat',
         subTimer: 'Timer',
         activeModeBadge: 'Fokus Aktif',
         catTasks: 'Tugas',
@@ -1431,6 +1467,7 @@
         filterDone: 'Selesai',
         taskInputPlaceholder: 'Tulis tugas baru...',
         optPersonal: 'Pribadi',
+        optGroup: 'Kelompok',
         optWork: 'Kerja',
         optHealth: 'Kesehatan',
         todayBtn: 'Hari Ini',
@@ -1460,7 +1497,7 @@
         subSelfCare: 'Perawatan Diri',
         subSupplements: 'Suplemen',
         subFitness: 'Kebugaran',
-        habitTrackerTitle: 'Pelacak Konsistensi Kebiasaan (7 Hari)',
+        habitTrackerTitle: 'Konsistensi Kebiasaan',
         habitTrackerSub: 'Pantau persentase penyelesaian kebiasaan sehat harianmu',
         addHabitBtn: '+ Kebiasaan',
         selfcareTitle: 'Rutinitas Perawatan Diri',
@@ -1598,6 +1635,8 @@
         subTasks: 'Tasks',
         subCalendar: 'Calendar',
         subWork: 'Work',
+        subAgenda: 'Agenda',
+        reminderWord: 'Reminders',
         subTimer: 'Timer',
         activeModeBadge: 'Active Focus',
         catTasks: 'Tasks',
@@ -1627,6 +1666,7 @@
         filterDone: 'Done',
         taskInputPlaceholder: 'Write a new task...',
         optPersonal: 'Personal',
+        optGroup: 'Group',
         optWork: 'Work',
         optHealth: 'Health',
         todayBtn: 'Today',
@@ -1656,7 +1696,7 @@
         subSelfCare: 'Self-care',
         subSupplements: 'Supplements',
         subFitness: 'Fitness',
-        habitTrackerTitle: '7-Day Habit Consistency Tracker',
+        habitTrackerTitle: 'Habit Consistency',
         habitTrackerSub: 'Track your daily healthy habit completion rate',
         addHabitBtn: '+ Habit',
         selfcareTitle: 'Self-Care Routines',
@@ -2186,7 +2226,17 @@
           merged.mealHistory = [];
         }
         if (!merged.mealPlans || typeof merged.mealPlans !== 'object') merged.mealPlans = {};
-        if (!merged.mealPlanDate) merged.mealPlanDate = getLocalDateISO();
+        merged.mealPlanDate = getLocalDateISO(); // selalu mulai dari hari ini
+        // Sekali saja: buang salinan menu lama yang dulu terisi otomatis (aslinya tetap ada di tanggal sebelumnya)
+        if (!merged.mealSeedCleaned) {
+          const sig = p => JSON.stringify(['breakfast', 'lunch', 'dinner', 'snack'].map(k => p?.[k] || ''));
+          const empty = sig({});
+          const dates = Object.keys(merged.mealPlans).sort();
+          const stale = dates.filter((d, i) => d >= getLocalDateISO() && sig(merged.mealPlans[d]) !== empty &&
+            dates.slice(0, i).some(prev => sig(merged.mealPlans[prev]) === sig(merged.mealPlans[d])));
+          stale.forEach(d => delete merged.mealPlans[d]);
+          merged.mealSeedCleaned = true;
+        }
         // Tenggat tugas bersifat opsional: data lama tanpa field deadline tetap terbaca.
         merged.items = (Array.isArray(merged.items) ? merged.items : []).map(i => ({
           ...i,
@@ -2442,8 +2492,10 @@
       healthChecklistDate = todayStr;
       // Status kemarin tetap tersimpan sebagai riwayat per tanggal; render hari
       // baru otomatis menampilkan Habits, Self-care, dan Supplements kosong.
+      state.mealPlanDate = todayStr;
       renderTodayDashboard();
       renderHealthViews();
+      renderHomeViews();
       refreshIcons();
     }
 
@@ -2853,7 +2905,7 @@
       const d = deadlineMoment(item);
       const overdue = isOverdue(item);
       const soon = !overdue && !item.done && d && d.getTime() - Date.now() < 48 * 3600 * 1000;
-      const cats = { personal: L('Pribadi', 'Personal'), work: L('Kerja', 'Work'), health: L('Kesehatan', 'Health') };
+      const cats = { group: L('Kelompok', 'Group'), personal: L('Pribadi', 'Personal'), work: L('Kerja', 'Work'), health: L('Kesehatan', 'Health') };
       const types = { reminder: ['bell', L('Pengingat', 'Reminder')], event: ['calendar', 'Agenda'] };
       const type = types[item.type];
       const time = String(item.time || '').replace(/^(\d\d:\d\d):00$/, '$1');
@@ -2889,16 +2941,40 @@
       setTimeout(() => { if (find('items', id)) toggleItemDone(id); }, tkMotion() ? 450 : 0);
     }
 
+    const isAgenda = i => i.type === 'event' || i.type === 'reminder';
+
+    function renderAgendaView() {
+      const listEl = document.getElementById('agenda-list');
+      if (!listEl) return;
+      const today = getLocalDateISO();
+      const day = i => i.date || today;
+      const list = state.items.filter(isAgenda).sort((a, b) =>
+        (day(a) + (a.time || '99')).localeCompare(day(b) + (b.time || '99')));
+      const groups = [
+        ['today', L('Hari ini', 'Today'), list.filter(i => !i.done && day(i) === today)],
+        ['next', L('Mendatang', 'Upcoming'), list.filter(i => !i.done && day(i) > today)],
+        ['overdue', L('Terlewat', 'Missed'), list.filter(i => !i.done && day(i) < today).reverse()],
+        ['done', L('Selesai', 'Done'), list.filter(i => i.done).reverse()]
+      ].filter(g => g[2].length);
+      const open = list.filter(i => !i.done && day(i) >= today).length;
+      document.getElementById('ag-summary').textContent = L(`${open} agenda akan datang`, `${open} upcoming`);
+      document.getElementById('ag-add').setAttribute('aria-label', L('Tambah agenda', 'Add event'));
+      listEl.innerHTML = groups.map(([key, label, items]) =>
+        `<h4 class="tk-group is-${key}">${label} · ${items.length}</h4>` + items.map(i => tkRow(i)).join('')).join('')
+        || `<div class="tk-empty"><i data-lucide="calendar-plus"></i><p>${L('Belum ada agenda atau pengingat.', 'No events or reminders yet.')}</p></div>`;
+    }
+
     function renderTasksView() {
       const listEl = document.getElementById('tasks-full-list');
       if (!listEl) return;
 
       const today = getLocalDateISO();
+      const tasks = state.items.filter(i => !isAgenda(i));
       const views = {
-        all: state.items,
-        today: state.items.filter(i => (i.date || todayISO) === today),
-        active: state.items.filter(i => !i.done),
-        done: state.items.filter(i => i.done)
+        all: tasks,
+        today: tasks.filter(i => (i.date || todayISO) === today),
+        active: tasks.filter(i => !i.done),
+        done: tasks.filter(i => i.done)
       };
       const filter = views[state.taskFilter] ? state.taskFilter : 'all';
 
@@ -2910,9 +2986,9 @@
         if (active) document.getElementById('tk-pill').style.transform = `translateX(${index * 100}%)`;
       });
 
-      const total = state.items.length;
+      const total = tasks.length;
       const doneCount = views.done.length;
-      const lateCount = state.items.filter(isOverdue).length;
+      const lateCount = tasks.filter(isOverdue).length;
       document.getElementById('tk-summary').innerHTML = !total ? L('Belum ada tugas', 'No tasks yet')
         : L(`${doneCount} dari ${total} selesai`, `${doneCount} of ${total} done`) +
           (lateCount ? ` · <span class="is-alert">${lateCount} ${L('lewat tenggat', 'overdue')}</span>` : '');
@@ -3112,7 +3188,7 @@
       const listEl = document.getElementById('work-tasks-list');
       if (!listEl) return;
 
-      let workItems = state.items.filter(i => i.category === 'work');
+      let workItems = state.items.filter(i => i.category === 'work' && !isAgenda(i));
       if (state.workScope === 'day') {
         workItems = workItems.filter(i => (i.date || todayISO) === state.selectedDate);
       }
@@ -3326,7 +3402,7 @@
       const grid7 = document.getElementById('habit-7day-grid');
       if (grid7) {
         const shortNames = state.lang === 'en' ? HARI_SHORT_EN : HARI_SHORT_ID;
-        let stripHtml = '';
+        let stripHtml = '', sum = 0;
         for (let offset = -6; offset <= 0; offset++) {
           const d = new Date();
           d.setDate(d.getDate() + offset);
@@ -3334,48 +3410,45 @@
           const totalH = state.habits.length || 1;
           const doneH = state.habits.filter(h => (h.doneDates || []).includes(iso)).length;
           const pct = Math.round((doneH / totalH) * 100);
+          sum += pct;
           stripHtml += `
-            <div class="p-2.5 rounded-2xl bg-pebble-elevated/70 border border-pebble-border text-center space-y-1">
-              <p class="text-[10px] font-bold text-pebble-muted">${shortNames[d.getDay()]}</p>
-              <p class="font-mono text-xs font-extrabold text-pebble-accent">${pct}%</p>
-              <div class="w-full h-1.5 rounded-full bg-pebble-card overflow-hidden">
-                <div class="h-full bg-pebble-sage rounded-full" style="width:${pct}%"></div>
-              </div>
-            </div>
-          `;
+            <div class="hb-day ${offset === 0 ? 'is-today' : ''}">
+              <small>${shortNames[d.getDay()]}</small>
+              <strong>${d.getDate()}</strong>
+              <div class="hb-ring" style="--p:${pct}"><b>${pct}%</b></div>
+            </div>`;
         }
         grid7.innerHTML = stripHtml;
+        document.getElementById('hb-summary').textContent = L(`Rata-rata 7 hari: ${Math.round(sum / 7)}%`, `7-day average: ${Math.round(sum / 7)}%`);
+        document.getElementById('hb-add').setAttribute('aria-label', L('Tambah kebiasaan', 'Add habit'));
       }
 
       // Habits buckets
       const habContainer = document.getElementById('habits-buckets-container');
       if (habContainer) {
         const buckets = [
-          { key: 'morning', label: t('bucketMorning') },
-          { key: 'allday', label: t('bucketAllday') },
-          { key: 'evening', label: t('bucketEvening') }
+          { key: 'morning', icon: 'sunrise', label: L('Pagi', 'Morning') },
+          { key: 'allday', icon: 'sun', label: L('Sepanjang hari', 'All day') },
+          { key: 'evening', icon: 'moon', label: L('Malam', 'Evening') }
         ];
         const todayStr = getLocalDateISO();
         habContainer.innerHTML = buckets.map(b => {
           const items = state.habits.filter(h => h.bucket === b.key);
+          const doneCount = items.filter(h => (h.doneDates || []).includes(todayStr)).length;
           return `
-            <div class="rounded-3xl bg-pebble-card border border-pebble-border p-4 space-y-3">
-              <h4 class="font-bold text-sm text-pebble-accent">${b.label}</h4>
-              <div class="space-y-2">
-                ${items.length === 0 ? `<p class="text-xs text-pebble-muted">-</p>` : items.map(h => {
-                  const done = (h.doneDates || []).includes(todayStr);
-                  return `
-                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-pebble-elevated/60" ${swAttr('habits', h.id)}>
-                      <button onclick="toggleHabitDate('${h.id}', '${todayStr}')" class="flex items-center gap-2.5 text-left min-w-0">
-                        <span class="w-5 h-5 rounded-lg border-2 flex items-center justify-center shrink-0 ${done ? 'bg-pebble-sage border-pebble-sage text-white' : 'border-pebble-muted'}">${done ? '✓' : ''}</span>
-                        <span class="text-xs font-medium truncate ${done ? 'line-through text-pebble-muted' : ''}">${escapeHtml(h.title)}</span>
-                      </button>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          `;
+            <div class="rounded-3xl bg-pebble-card border border-pebble-border p-4">
+              <h4 class="hb-group"><i data-lucide="${b.icon}"></i>${b.label}<span>${items.length ? `${doneCount}/${items.length}` : ''}</span></h4>
+              ${items.length === 0 ? `<p class="hb-empty">${L('Belum ada kebiasaan', 'No habits yet')}</p>` : items.map(h => {
+                const done = (h.doneDates || []).includes(todayStr);
+                return `
+                  <div class="tk-row is-square ${done ? 'is-done' : ''}" ${swAttr('habits', h.id)}>
+                    <button type="button" class="tk-check" onclick="toggleHabitDate('${h.id}', '${todayStr}')" aria-pressed="${done}" aria-label="${L('Tandai kebiasaan', 'Toggle habit')}">
+                      <span class="tk-box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+                    </button>
+                    <div class="tk-body" style="padding-bottom:8px"><p class="tk-title"><span>${escapeHtml(h.title)}</span></p></div>
+                  </div>`;
+              }).join('')}
+            </div>`;
         }).join('');
       }
 
@@ -3623,7 +3696,7 @@
         mealContainer.innerHTML = mealKeys.map(m => `
           <div class="p-3.5 rounded-2xl bg-pebble-elevated/60 border border-pebble-border space-y-1.5">
             <label class="block text-[11px] font-bold text-pebble-accent">${m.label}</label>
-            <input type="text" value="${escapeHtml(activeMeals[m.key] || '')}" onchange="updateMeal('${m.key}', this.value)"
+            <input type="text" value="${escapeHtml(activeMeals[m.key] || '')}" onchange="updateMeal('${m.key}', this.value)" autocomplete="off"
               class="w-full bg-transparent text-xs font-medium focus:outline-none" />
           </div>
         `).join('');
@@ -3710,9 +3783,7 @@
     function getMealPlan(date) {
       if (!state.mealPlans) state.mealPlans = {};
       if (!state.mealPlans[date]) {
-        state.mealPlans[date] = date === getLocalDateISO()
-          ? { ...state.meals }
-          : { breakfast: '', lunch: '', dinner: '', snack: '' };
+        state.mealPlans[date] = { breakfast: '', lunch: '', dinner: '', snack: '' };
       }
       return state.mealPlans[date];
     }
@@ -3767,7 +3838,9 @@
       items: id => openEditItemModal(id),
       habits: id => openHealthItemModal('habit', id),
       selfcare: id => openHealthItemModal('selfcare', id),
-      supplements: id => openHealthItemModal('supplement', id)
+      supplements: id => openHealthItemModal('supplement', id),
+      notes: id => openEditNote(id),
+      visionCards: id => openEditVision(id)
     };
     const swAttr = (key, id) => `data-sw="${key}" data-id="${escapeHtml(id)}" tabindex="0" aria-keyshortcuts="${SW_EDIT[key] ? 'Enter ' : ''}Delete"`;
 
@@ -3921,7 +3994,7 @@
     }
 
     // ==================== TAMBAH CEPAT & PROFIL ====================
-    let qaType = 'task', qaColor = 'default', qaEditId = null;
+    let qaType = 'task', qaColor = 'default', qaEditId = null, qaNoteId = null, qaVisionId = null;
     const mark = (sel, attr, val) => document.querySelectorAll(sel).forEach(b => b.style.outline = b.dataset[attr] === val ? '2px solid var(--accent)' : 'none');
     function setQuickAddType(type) {
       // Tugas memakai tenggat, Agenda memakai waktu (alarm)
@@ -3932,24 +4005,61 @@
       show('qa-time-box', qaType === 'agenda');
       $('qa-row').classList.toggle('is-task', qaType === 'task');
       mark('[data-qtype]', 'qtype', qaType);
+      setQaCategories($('qa-category').value);
+    }
+    // Tugas: Pribadi/Kelompok. Kategori lama milik item yang diedit tetap dipertahankan.
+    function setQaCategories(current) {
+      const labels = { personal: L('Pribadi', 'Personal'), group: L('Kelompok', 'Group'), work: L('Kerja', 'Work'), health: L('Kesehatan', 'Health') };
+      const cats = qaType === 'task' ? ['personal', 'group'] : ['personal', 'work', 'health'];
+      const own = qaEditId && state.items.find(i => i.id === qaEditId)?.category;
+      if (own && !cats.includes(own)) cats.push(own);
+      $('qa-category').innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(labels[c] || c)}</option>`).join('');
+      $('qa-category').value = cats.includes(current) ? current : 'personal';
+    }
+    function resetQuickAdd(heading, { tabs = true, noteTab = true, extras = true } = {}) {
+      qaEditId = qaNoteId = qaVisionId = null;
+      ['qa-title', 'qa-time', 'qa-deadline', 'qa-note-body', 'qa-note-checklist'].forEach(id => $(id).value = '');
+      $('qa-heading').textContent = heading;
+      document.querySelector('.qa-tabs').classList.toggle('hidden', !tabs);
+      document.querySelector('[data-qtype="note"]').classList.toggle('hidden', !noteTab);
+      show('qa-checklist-box', extras);
+      show('qa-color-box', extras);
+    }
+    function openEditNote(id) {
+      const n = state.notes.find(x => x.id === id);
+      if (!n) return;
+      resetQuickAdd(L('Edit Catatan', 'Edit Note'), { tabs: false });
+      qaNoteId = id;
+      $('qa-title').value = n.title || '';
+      $('qa-note-body').value = n.body || '';
+      $('qa-note-checklist').value = (n.checklist || []).map(c => c.text).join(', ');
+      setQuickAddType('note'); selectQuickNoteColor(n.color || 'default'); show('quick-add-modal', true);
+    }
+    function openEditVision(id) {
+      const c = state.visionCards.find(x => x.id === id);
+      if (!c) return;
+      resetQuickAdd(L('Edit Visi', 'Edit Vision'), { tabs: false, extras: false });
+      qaVisionId = id;
+      $('qa-title').value = c.title || '';
+      $('qa-note-body').value = c.desc || '';
+      setQuickAddType('note'); show('quick-add-modal', true);
     }
     function selectQuickNoteColor(c) { qaColor = c; mark('[data-ncolor]', 'ncolor', c); }
     function openQuickAddModal(type = 'task') {
-      qaEditId = null;
-      ['qa-title', 'qa-time', 'qa-deadline', 'qa-note-body', 'qa-note-checklist'].forEach(id => $(id).value = '');
+      resetQuickAdd(t('quickAddTitle'));
       $('qa-date').value = state.selectedDate || getLocalDateISO();
       setQuickAddType(type); selectQuickNoteColor('default'); show('quick-add-modal', true);
     }
     function openEditItemModal(id) {
       const item = state.items.find(i => i.id === id);
       if (!item) return;
+      resetQuickAdd(isAgenda(item) ? L('Edit Agenda', 'Edit Event') : L('Edit Tugas', 'Edit Task'), { noteTab: false });
       qaEditId = id;
       $('qa-title').value = item.title || '';
       $('qa-date').value = item.date || getLocalDateISO();
       $('qa-time').value = item.time || '';
       $('qa-deadline').value = item.deadline && item.deadline.length > 10 ? item.deadline : (item.deadline ? item.deadline + 'T23:59' : '');
-      $('qa-category').value = item.category || 'personal';
-      setQuickAddType(item.type === 'task' ? 'task' : 'agenda'); show('quick-add-modal', true);
+      setQuickAddType(isAgenda(item) ? 'agenda' : 'task'); setQaCategories(item.category || 'personal'); show('quick-add-modal', true);
     }
     const closeQuickAddModal = () => show('quick-add-modal', false);
     function setQuickAdd10MinShortcut() { const d = new Date(Date.now() + 6e5); $('qa-date').value = getLocalDateISO(d); $('qa-time').value = formatTimeHMS(d); }
@@ -3957,7 +4067,21 @@
       e.preventDefault();
       const title = $('qa-title').value.trim();
       if (!title) return;
-      if (qaType === 'note') state.notes.unshift({ id: uid('n'), title, body: $('qa-note-body').value, color: qaColor, pinned: false,
+      if (qaVisionId) {
+        const card = state.visionCards.find(c => c.id === qaVisionId);
+        if (card) { card.title = title; card.desc = $('qa-note-body').value.trim(); }
+      }
+      else if (qaNoteId) {
+        const note = state.notes.find(n => n.id === qaNoteId);
+        if (note) {
+          const old = note.checklist || [];
+          const text = $('qa-note-checklist').value;
+          if (text !== old.map(c => c.text).join(', ')) note.checklist = text.split(',').map(x => x.trim()).filter(Boolean)
+            .map(x => ({ text: x, done: !!old.find(c => c.text === x)?.done }));
+          Object.assign(note, { title, body: $('qa-note-body').value, color: qaColor });
+        }
+      }
+      else if (qaType === 'note') state.notes.unshift({ id: uid('n'), title, body: $('qa-note-body').value, color: qaColor, pinned: false,
         checklist: $('qa-note-checklist').value.split(',').map(s => s.trim()).filter(Boolean).map(text => ({ text, done: false })) });
       else if (qaEditId) {
         const item = state.items.find(i => i.id === qaEditId);
@@ -4052,7 +4176,7 @@
       else if (type === 'note') state.notes.unshift({ id: uid('n'), title, body: '', color: 'default', pinned: false, checklist: [] });
       else if (type === 'habit') state.habits.push({ id: uid('hab'), title, bucket: 'allday', doneDates: [] });
       else if (type === 'goal') newGoal(am ? { title, type: 'monetary', category: 'savings', targetAmount: parseFloat(am[1].replace(',', '.')) * (/^(j|m)/i.test(am[2]) ? 1e6 : 1e3) } : { title });
-      else addItem('task', title, getLocalDateISO(d), time);
+      else addItem(type, title, getLocalDateISO(d), time);
       commit();
       $('ai-voice-transcript-box').textContent = `"${text}"`;
       $('ai-result-detail').textContent = `${type}: ${title} ${time}`;
@@ -4123,7 +4247,7 @@
         meals: (() => {
           const plans = state.mealPlans || {};
           const tomorrow = getLocalDateISO(new Date(Date.now() + 86400000));
-          const pick = d => plans[d] || (d === today ? state.meals : { breakfast: '', lunch: '', dinner: '', snack: '' });
+          const pick = d => plans[d] || { breakfast: '', lunch: '', dinner: '', snack: '' };
           return { today: pick(today), tomorrow: pick(tomorrow), tomorrowDate: tomorrow };
         })(),
         visionCards: (state.visionCards || []).map(c => ({ title: c.title, desc: c.desc || '' })),
@@ -4251,6 +4375,7 @@
     function renderAll() {
       renderTodayDashboard();
       renderTasksView();
+      renderAgendaView();
       renderCalendarView();
       renderWorkView();
       renderTimerSummary();

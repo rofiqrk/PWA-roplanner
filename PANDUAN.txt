@@ -74,3 +74,8 @@ PEMBARUAN 31 DESEMBER 2026
 - Label tenggat dirapikan.
 - Tambah Cepat dipisah: Tugas (tanggal, tenggat), Agenda (tanggal, waktu), Catatan.
 - Logo aplikasi baru (huruf r) dan tulisan "roplanner" di kiri atas.
+- Menu baru "Agenda"; agenda dan pengingat tidak lagi tampil di Tugas dan Kerja.
+- Kategori tugas: Pribadi dan Kelompok.
+- Menu makanan setiap hari mulai kosong.
+- Catatan dan Papan Visi bisa diedit dengan geser ke kanan.
+- Tampilan konsistensi kebiasaan dirapikan; ikon Dashboard diganti.

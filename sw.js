@@ -1,5 +1,5 @@
 // Naikkan versi CACHE setiap kali ada berkas yang diubah, agar pengguna mendapat versi baru
-const CACHE = 'roplanner-20261231-logo-baru';
+const CACHE = 'roplanner-20261231-menu-agenda';
 const ASSETS = [
   "./",
   "icons/icon.svg",
