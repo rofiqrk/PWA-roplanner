@@ -1,5 +1,5 @@
 // Naikkan versi CACHE setiap kali ada berkas yang diubah, agar pengguna mendapat versi baru
-const CACHE = 'roplanner-20270101-catatan-rencana-sertifikasi';
+const CACHE = 'roplanner-20270101-target-excel-inggris';
 const ASSETS = [
   "./",
   "icons/icon.svg",

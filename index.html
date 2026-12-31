@@ -869,7 +869,7 @@
       </div>
 
       <!-- SUB-VIEW 3.3: TARGET (MONETER & NON-MONETER DENGAN CUSTOM STEP %) -->
-      <div id="subview-home-goals" class="subview-home hidden space-y-5 animate-view">
+      <div id="subview-home-goals" class="subview-home hidden space-y-5 animate-view pb-36 sm:pb-0">
         <div class="rounded-3xl bg-pebble-card border border-pebble-border p-5 sm:p-6 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -956,7 +956,7 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 pt-1">
               <div id="qa-color-box" class="flex items-center gap-2">
                 <span class="text-xs text-pebble-muted" data-i18n="colorLabel">Warna:</span>
                 <button type="button" onclick="selectGoalColor('amber')" data-gcolor="amber" class="gcolor-btn w-6 h-6 rounded-full border-2 border-pebble-accent bg-[#E08E55]/50"></button>
@@ -965,7 +965,7 @@
                 <button type="button" onclick="selectGoalColor('purple')" data-gcolor="purple" class="gcolor-btn w-6 h-6 rounded-full border border-transparent bg-[#9B82C3]/50"></button>
                 <button type="button" onclick="selectGoalColor('rose')" data-gcolor="rose" class="gcolor-btn w-6 h-6 rounded-full border border-transparent bg-[#CD737D]/50"></button>
               </div>
-              <button type="submit" class="px-6 py-2.5 rounded-2xl bg-pebble-accent text-white text-xs font-bold shadow-sm hover:opacity-90" data-i18n="createGoalBtn">
+              <button type="submit" class="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-2xl bg-pebble-accent text-white text-xs font-bold shadow-sm hover:opacity-90" data-i18n="createGoalBtn">
                 + Simpan Target
               </button>
             </div>
@@ -2283,6 +2283,16 @@
       };
     }
 
+    function targetExcelInggrisGoal() {
+      return {
+        id: 'target-excel-bahasa-inggris', seedKey: 'target-excel-bahasa-inggris',
+        type: 'general', title: 'Excell dan bahasa inggris', category: 'education',
+        targetAmount: 1000000, currentAmount: 0, progress: 10, unit: '',
+        stepPercent: 2, deadline: '2027-12-31',
+        whyNote: 'Biar ga jadi orang binggung', color: 'amber', milestones: []
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -2292,6 +2302,8 @@
           fresh.alKahfSeeded = true;
           fresh.notes = [rencanaSertifikasiNote()];
           fresh.rencanaSertifikasiSeeded = true;
+          fresh.goals = [targetExcelInggrisGoal()];
+          fresh.targetExcelInggrisSeeded = true;
           return fresh;
         }
         const parsed = JSON.parse(raw);
@@ -2395,6 +2407,13 @@
             merged.notes.unshift(rencanaSertifikasiNote());
           }
           merged.rencanaSertifikasiSeeded = true;
+        }
+        if (!merged.targetExcelInggrisSeeded) {
+          if (!Array.isArray(merged.goals)) merged.goals = [];
+          if (!merged.goals.some(g => g.seedKey === 'target-excel-bahasa-inggris')) {
+            merged.goals.unshift(targetExcelInggrisGoal());
+          }
+          merged.targetExcelInggrisSeeded = true;
         }
         return merged;
       } catch (e) {
