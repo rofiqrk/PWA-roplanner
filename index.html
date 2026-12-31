@@ -2243,6 +2243,46 @@
       }
     };
 
+    function rencanaSertifikasiNote() {
+      return {
+        id: 'rencana-sertifikasi-2027', seedKey: 'rencana-sertifikasi-2027',
+        title: 'Rencana Belajar + Target Sertifikasi 2027',
+        body: [
+          'Ritme harian: bahasa Inggris 05.30-06.00, Excel 20.00-20.30, masing-masing 30 menit.',
+          '',
+          'TARGET SERTIFIKASI',
+          '- Jan 2027: Simplilearn Introduction to MS Excel (gratis) + MySkill Accounting Fundamentals 27 Jan (gratis)',
+          '- Feb 2027: MySkill Analyzing Financial Report 17 Feb (gratis) + BISA AI Komputerisasi Akuntansi Accurate (gratis)',
+          '- Mar 2027: Coursera Excel Skills for Business (Macquarie) via financial aid',
+          '- Mei-Jun 2027: ujian resmi MOS Excel MO-210 (syarat: skor simulasi >= 800; nabung Rp200rb/bln Jan-Mei; cek tarif mahasiswa Undip)',
+          '- Setelah MOS: BNSP Teknisi Akuntansi via subsidi PSKK/Prakerja',
+          '',
+          'FASE EXCEL (20.00)',
+          '- 1-14 Jan: fondasi Simplilearn',
+          '- 15 Jan-28 Feb: IF, XLOOKUP, SUMIFS, PivotTable, fungsi tanggal/teks',
+          '- Mar: Coursera + proyek laporan keuangan UMKM di Excel',
+          '- Apr: persiapan MOS (Microsoft Learn) + simulasi 50 menit tiap akhir pekan',
+          '- Mei-Jun: daftar + ujian MOS',
+          '',
+          'BAHASA INGGRIS (05.30)',
+          'Sen/Rab/Jum listening+kosakata, Sel/Kam reading+grammar, Sab speaking rekam suara, Min review. Target akhir Jun: cerita kegiatan 3 menit tanpa teks.',
+          '',
+          'Aturan: kelewat sehari lanjut besoknya tanpa hukuman dobel. Evaluasi tiap akhir bulan bareng Ode.'
+        ].join('\n'),
+        color: 'default', pinned: true,
+        checklist: [
+          { text: 'Sertifikat Simplilearn Excel (Jan)', done: false },
+          { text: 'MySkill Accounting Fundamentals 27 Jan', done: false },
+          { text: 'MySkill Analyzing Financial Report 17 Feb', done: false },
+          { text: 'Sertifikat BISA AI Accurate (Feb)', done: false },
+          { text: 'Sertifikat Coursera Macquarie (Mar)', done: false },
+          { text: 'Skor simulasi MOS >= 800 (Apr)', done: false },
+          { text: 'Ujian MOS Excel MO-210 (Mei-Jun)', done: false },
+          { text: 'BNSP Teknisi Akuntansi via subsidi', done: false }
+        ]
+      };
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -2250,6 +2290,8 @@
           const fresh = JSON.parse(JSON.stringify(defaultState));
           fresh.items = [alKahfItem()];
           fresh.alKahfSeeded = true;
+          fresh.notes = [rencanaSertifikasiNote()];
+          fresh.rencanaSertifikasiSeeded = true;
           return fresh;
         }
         const parsed = JSON.parse(raw);
@@ -2346,6 +2388,13 @@
             merged.items.unshift(alKahfItem());
           }
           merged.alKahfSeeded = true;
+        }
+        if (!merged.rencanaSertifikasiSeeded) {
+          if (!Array.isArray(merged.notes)) merged.notes = [];
+          if (!merged.notes.some(n => n.seedKey === 'rencana-sertifikasi-2027')) {
+            merged.notes.unshift(rencanaSertifikasiNote());
+          }
+          merged.rencanaSertifikasiSeeded = true;
         }
         return merged;
       } catch (e) {
