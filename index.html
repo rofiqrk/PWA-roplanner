@@ -2112,6 +2112,43 @@
       return `${y}-${m}-${d}`;
     }
 
+    // Item berulang mingguan (mis. Membaca Surat Al-Kahf setiap Kamis 17.00):
+    // satu record, muncul di setiap tanggal yang harinya cocok, status selesai
+    // dan pengingat disimpan per tanggal agar pekan berikutnya mulai kosong lagi.
+    function parseISODate(iso) {
+      const [y, m, d] = String(iso).split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+    function itemOccursOn(item, iso) {
+      if (item.repeat === 'weekly' && Number.isInteger(item.repeatDow)) {
+        if (item.date && iso < item.date) return false;
+        return parseISODate(iso).getDay() === item.repeatDow;
+      }
+      return (item.date || getLocalDateISO()) === iso;
+    }
+    function itemDoneOn(item, iso) {
+      return item.repeat === 'weekly' ? (item.doneDates || []).includes(iso) : !!item.done;
+    }
+    function nextOccurrenceISO(item, fromISO) {
+      if (item.repeat !== 'weekly') return item.date || fromISO;
+      const d = parseISODate(fromISO);
+      for (let k = 0; k < 8; k++) {
+        d.setDate(d.getDate() + 1);
+        const iso = getLocalDateISO(d);
+        if (itemOccursOn(item, iso)) return iso;
+      }
+      return fromISO;
+    }
+    function alKahfItem() {
+      return {
+        id: 'al-kahf-kamis', seedKey: 'al-kahf-kamis', type: 'event',
+        title: 'Membaca Surat Al-Kahf', category: 'personal',
+        date: '2026-12-31', time: '17:00:00', priority: 'medium', deadline: '',
+        done: false, reminded: false, repeat: 'weekly', repeatDow: 4,
+        doneDates: [], remindedDates: []
+      };
+    }
+
     function formatTimeHMS(dateObj = new Date()) {
       const h = String(dateObj.getHours()).padStart(2, '0');
       const m = String(dateObj.getMinutes()).padStart(2, '0');
@@ -2201,7 +2238,12 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        if (!raw) {
+          const fresh = JSON.parse(JSON.stringify(defaultState));
+          fresh.items = [alKahfItem()];
+          fresh.alKahfSeeded = true;
+          return fresh;
+        }
         const parsed = JSON.parse(raw);
         if (parsed.avatar && parsed.avatar.style === 'lumberjack') parsed.avatar.style = 'king';
         const merged = {
@@ -2290,6 +2332,12 @@
             milestones: Array.isArray(g.milestones) ? g.milestones : [],
             ...g
           }));
+        }
+        if (!merged.alKahfSeeded) {
+          if (!merged.items.some(i => i.seedKey === 'al-kahf-kamis')) {
+            merged.items.unshift(alKahfItem());
+          }
+          merged.alKahfSeeded = true;
         }
         return merged;
       } catch (e) {
@@ -2516,17 +2564,22 @@
       let minDiff = Infinity;
 
       state.items.forEach(item => {
-        if (!item.time || item.done) return;
-        const itemDate = item.date || todayStr;
-        if (itemDate !== todayStr) return;
+        if (!item.time || itemDoneOn(item, todayStr)) return;
+        if (!itemOccursOn(item, todayStr)) return;
 
         const parts = item.time.split(':').map(Number);
         const itemSec = (parts[0] || 0) * 3600 + (parts[1] || 0) * 60 + (parts[2] || 0);
         const diff = itemSec - nowSeconds;
 
         // Trigger exact alarm when diff === 0 and not yet reminded
-        if (diff <= 0 && diff > -300 && !item.reminded) {
-          item.reminded = true;
+        const alreadyReminded = item.repeat === 'weekly'
+          ? (item.remindedDates || []).includes(todayStr) : item.reminded;
+        if (diff <= 0 && diff > -300 && !alreadyReminded) {
+          if (item.repeat === 'weekly') {
+            item.remindedDates = [...new Set([...(item.remindedDates || []), todayStr])];
+          } else {
+            item.reminded = true;
+          }
           saveState();
           triggerAlarmPopup(item);
         }
@@ -2654,7 +2707,7 @@
       }
 
       // Compute daily progress
-      const dayItems = state.items.filter(i => (i.date || todayISO) === selDate);
+      const dayItems = state.items.filter(i => itemOccursOn(i, selDate));
       const tasksOnly = dayItems.filter(i => i.type === 'task' && i.category !== 'work');
       const workOnly = dayItems.filter(i => i.category === 'work');
       const schedOnly = dayItems.filter(i => i.type === 'event' || i.type === 'reminder');
@@ -2662,7 +2715,7 @@
       const habitsDoneCount = state.habits.filter(h => (h.doneDates || []).includes(habitTodayStr)).length;
 
       const totalCount = dayItems.length + state.habits.length;
-      const doneCount = dayItems.filter(i => i.done).length + habitsDoneCount;
+      const doneCount = dayItems.filter(i => itemDoneOn(i, selDate)).length + habitsDoneCount;
       const pct = totalCount === 0 ? 0 : Math.round((doneCount / totalCount) * 100);
 
       document.getElementById('today-progress-percent').textContent = `${pct}%`;
@@ -2675,9 +2728,9 @@
         ring.style.strokeDashoffset = circumference - (pct / 100) * circumference;
       }
 
-      document.getElementById('stat-tasks-ratio').textContent = `${tasksOnly.filter(x => x.done).length}/${tasksOnly.length}`;
+      document.getElementById('stat-tasks-ratio').textContent = `${tasksOnly.filter(x => itemDoneOn(x, selDate)).length}/${tasksOnly.length}`;
       document.getElementById('stat-work-ratio').textContent = `${workOnly.filter(x => x.done).length}/${workOnly.length}`;
-      document.getElementById('stat-schedule-ratio').textContent = `${schedOnly.filter(x => x.done).length}/${schedOnly.length}`;
+      document.getElementById('stat-schedule-ratio').textContent = `${schedOnly.filter(x => itemDoneOn(x, selDate)).length}/${schedOnly.length}`;
       document.getElementById('stat-habits-ratio').textContent = `${habitsDoneCount}/${state.habits.length}`;
 
       // Render 7-Day Week Strip
@@ -2691,7 +2744,7 @@
       // checking an item here is instantly reflected in Tasks, Calendar, and Health.
       const agendaEl = document.getElementById('today-agenda-list');
       if (agendaEl) {
-        const sortedItems = [...dayItems].sort((a, b) =>
+        const sortedItems = dayItems.map(i => ({ ...i, date: selDate, done: itemDoneOn(i, selDate) })).sort((a, b) =>
           deadlineSort(a, b) || (a.time || '99:99').localeCompare(b.time || '99:99'));
         const itemRows = sortedItems.map(item => tkRow(item, { date: false })).join('');
         const buckets = { morning: L('Pagi', 'Morning'), allday: L('Sepanjang hari', 'All day'), evening: L('Malam', 'Evening') };
@@ -2746,7 +2799,7 @@
         const iso = getLocalDateISO(d);
         const isSelected = iso === selDate;
         const isToday = iso === getLocalDateISO();
-        const hasItems = state.items.some(it => (it.date || todayISO) === iso);
+        const hasItems = state.items.some(it => itemOccursOn(it, iso));
 
         html += `
           <button onclick="selectDashboardDate('${iso}')" class="py-2.5 px-1 rounded-2xl flex flex-col items-center gap-1 transition-all ${
@@ -2923,6 +2976,7 @@
               ${opt.date === false ? '' : `<span>${tkDateLabel(item.date || todayISO)}</span>`}
               ${opt.priority ? `<span>${{ high: L('Prioritas tinggi', 'High priority'), medium: L('Prioritas sedang', 'Medium priority'), low: L('Prioritas rendah', 'Low priority') }[item.priority || 'medium'] || ''}</span>` : ''}
               ${time ? `<span class="tk-time"><i data-lucide="clock"></i>${escapeHtml(time)}</span>` : ''}
+              ${item.repeat === 'weekly' ? `<span><i data-lucide="repeat"></i>${L('Setiap ' + ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][item.repeatDow], 'Weekly')}</span>` : ''}
               ${deadlineChip(item)}
             </div>
           </div>
@@ -2947,8 +3001,13 @@
       const listEl = document.getElementById('agenda-list');
       if (!listEl) return;
       const today = getLocalDateISO();
+      const occ = i => i.repeat === 'weekly'
+        ? (itemOccursOn(i, today) ? today : nextOccurrenceISO(i, today))
+        : (i.date || today);
       const day = i => i.date || today;
-      const list = state.items.filter(isAgenda).sort((a, b) =>
+      const list = state.items.filter(isAgenda)
+        .map(i => ({ ...i, date: occ(i), done: itemDoneOn(i, occ(i)) }))
+        .sort((a, b) =>
         (day(a) + (a.time || '99')).localeCompare(day(b) + (b.time || '99')));
       const groups = [
         ['today', L('Hari ini', 'Today'), list.filter(i => !i.done && day(i) === today)],
@@ -3127,7 +3186,7 @@
         const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const isSel = iso === state.selectedDate;
         const isToday = iso === todayStr;
-        const count = state.items.filter(it => (it.date || todayISO) === iso).length;
+        const count = state.items.filter(it => itemOccursOn(it, iso)).length;
 
         cells += `
           <button onclick="selectCalendarDay('${iso}')" class="p-2 rounded-2xl flex flex-col items-center justify-center gap-1 transition-all ${
@@ -3150,11 +3209,11 @@
 
       const selItemsEl = document.getElementById('calendar-selected-items');
       if (selItemsEl) {
-        const list = state.items.filter(it => (it.date || todayISO) === state.selectedDate);
+        const list = state.items.filter(it => itemOccursOn(it, state.selectedDate));
         if (list.length === 0) {
           selItemsEl.innerHTML = `<p class="text-xs text-pebble-muted py-6 text-center">${t('emptySchedule')}</p>`;
         } else {
-          selItemsEl.innerHTML = list.map(it => tkRow(it, { date: false })).join('');
+          selItemsEl.innerHTML = list.map(it => tkRow({ ...it, date: state.selectedDate, done: itemDoneOn(it, state.selectedDate) }, { date: false })).join('');
         }
       }
     }
@@ -3770,7 +3829,21 @@
     const show = (id, on) => $(id)?.classList.toggle('hidden', !on);
     function del(key, id) { state[key] = state[key].filter(x => x.id !== id); commit(); }
     function toggleSub(key, id, list, i) { const s = find(key, id)[list][i]; s.done = !s.done; commit(); }
-    function toggleItemDone(id) { const x = find('items', id); x.done = !x.done; commit(); }
+    function toggleItemDone(id) {
+      const x = find('items', id);
+      if (!x) return;
+      if (x.repeat === 'weekly') {
+        const today = getLocalDateISO();
+        const iso = itemOccursOn(x, state.selectedDate) ? state.selectedDate
+          : itemOccursOn(x, today) ? today : nextOccurrenceISO(x, today);
+        const dates = new Set(x.doneDates || []);
+        if (dates.has(iso)) dates.delete(iso); else dates.add(iso);
+        x.doneDates = [...dates];
+      } else {
+        x.done = !x.done;
+      }
+      commit();
+    }
     function toggleGrocery(id) { const x = find('groceries', id); x.done = !x.done; commit(); }
     function clearCompletedGroceries() { state.groceries = state.groceries.filter(g => !g.done); commit(); }
     function handleAddGrocery(e) {
@@ -4223,16 +4296,17 @@
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta',
         updatedAt: new Date().toISOString(),
         items: state.items
-          .filter(i => (i.date || today) === today)
-          .map(i => ({ id: i.id, title: i.title, type: i.type, category: i.category, date: i.date || today, time: i.time || '', deadline: i.deadline || '', overdue: isOverdue(i), done: !!i.done })),
+          .filter(i => itemOccursOn(i, today))
+          .map(i => ({ id: i.id, title: i.title, type: i.type, category: i.category, date: today, time: i.time || '', deadline: i.deadline || '', overdue: isOverdue(i), done: itemDoneOn(i, today), repeat: i.repeat || '' })),
         habits: state.habits.map(h => ({ title: h.title, bucket: h.bucket, done: (h.doneDates || []).includes(today) })),
         selfcare: state.selfcare.map(x => ({ title: x.title, bucket: x.bucket, done: (x.doneDates || []).includes(today) })),
         supplements: state.supplements.map(x => ({ name: x.name, bucket: x.bucket, stock: x.stock, doseAmount: x.doseAmount, unit: x.unit, taken: (x.takenDates || []).includes(today) })),
         upcomingItems: state.items
-          .filter(i => (i.date || today) > today)
-          .sort((a, b) => ((a.date || '') + (a.time || '')).localeCompare((b.date || '') + (b.time || '')))
+          .map(i => ({ ...i, _occ: i.repeat === 'weekly' ? nextOccurrenceISO(i, today) : (i.date || today) }))
+          .filter(i => i._occ > today)
+          .sort((a, b) => (a._occ + (a.time || '')).localeCompare(b._occ + (b.time || '')))
           .slice(0, 50)
-          .map(i => ({ id: i.id, title: i.title, type: i.type, category: i.category, date: i.date, time: i.time || '', deadline: i.deadline || '', overdue: isOverdue(i), done: !!i.done })),
+          .map(i => ({ id: i.id, title: i.title, type: i.type, category: i.category, date: i._occ, time: i.time || '', deadline: i.deadline || '', overdue: isOverdue(i), done: itemDoneOn(i, i._occ), repeat: i.repeat || '' })),
         // Semua tugas bertenggat yang belum selesai, termasuk yang sudah lewat
         // tenggat, agar Ode bisa mengingatkan setiap hari sampai selesai.
         deadlineTasks: state.items
