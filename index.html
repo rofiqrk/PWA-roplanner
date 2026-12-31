@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#1B1715" />
+  <script>try{if(JSON.parse(localStorage.getItem('roplanner_data_v3')).theme==='light'){document.documentElement.className='light';document.querySelector('meta[name="theme-color"]').content='#F6F2EC'}}catch(e){}</script>
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -27,6 +28,11 @@
       --accent: #E08E55;
       --accent-soft: rgba(224, 142, 85, 0.16);
       --sage: #7FA186;
+      --on-accent: #221710;
+      --danger: #f87171;
+      --warn: #fbbf24;
+      --habit: #c084fc;
+      color-scheme: dark;
     }
 
     html.light {
@@ -35,15 +41,25 @@
       --elevated: #EFE9E0;
       --border: #E0D7CC;
       --text: #241E1B;
-      --muted: #786D65;
-      --accent: #C97136;
-      --accent-soft: rgba(201, 113, 54, 0.13);
-      --sage: #588161;
+      --muted: #695E56;
+      --accent: #AD5A22;
+      --accent-soft: rgba(173, 90, 34, 0.11);
+      --sage: #46714F;
+      --on-accent: #FFFFFF;
+      --danger: #b91c1c;
+      --warn: #8a5300;
+      --habit: #7e22ce;
+      color-scheme: light;
     }
 
     h1, h2, h3, h4 { letter-spacing: -.01em; }
     h2.font-bold, h3.font-bold { font-weight: 800; }
     input[type="date"], input[type="time"], input[type="datetime-local"] { font-size: 12px; padding-left: 8px; padding-right: 6px; }
+
+    input, select, textarea { accent-color: var(--accent); }
+    .bg-pebble-accent.text-white, .bg-pebble-accent .text-white, .bg-pebble-sage.text-white { color: var(--on-accent) !important; }
+    .bg-pebble-accent .bg-white { background-color: var(--on-accent) !important; }
+    .text-red-400 { color: var(--danger) !important; }
 
     * {
       box-sizing: border-box;
@@ -111,7 +127,7 @@
     header { padding-top: env(safe-area-inset-top); }
     /* ==================== HALAMAN TUGAS ==================== */
     .tk-summary { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
-    .tk-summary .is-alert { color: #ef4444; font-weight: 700; }
+    .tk-summary .is-alert { color: var(--danger); font-weight: 700; }
     .tk-progress { height: 4px; margin-top: 10px; border-radius: 9px; background: var(--elevated); overflow: hidden; }
     .tk-progress i { display: block; height: 100%; width: 100%; background: var(--sage); transform: scaleX(0); transform-origin: left; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
 
@@ -119,7 +135,7 @@
     .tk-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4); border-radius: 99px; background: var(--accent); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
     .tk-filter { position: relative; min-height: 34px; padding: 0 2px; border: 0; background: none; display: flex; align-items: center; justify-content: center; gap: 5px; font: 700 13px var(--font); color: var(--muted); cursor: pointer; white-space: nowrap; transition: color .2s; }
     .tk-filter b { font-size: 11px; opacity: .75; }
-    .tk-filter.is-active { color: #fff; }
+    .tk-filter.is-active { color: var(--on-accent); }
 
     .tk-bar { display: flex; gap: 8px; }
     .tk-input, .tk-fields select, .tk-fields input { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--elevated); color: var(--text); font: 600 14px var(--font); outline: none; transition: border-color .2s, box-shadow .2s; }
@@ -129,7 +145,7 @@
     .tk-btn:active { transform: scale(.92); }
     .tk-btn[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
     .tk-btn.has-value::after { content: ''; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-    .tk-btn.tk-add { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .tk-btn.tk-add { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
     .tk-detail { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s cubic-bezier(.2,.8,.2,1), opacity .2s; }
     .tk-detail > div { overflow: hidden; min-height: 0; }
@@ -150,7 +166,7 @@
     .tk-group { display: flex; align-items: center; gap: 8px; margin: 14px 2px 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
     .tk-group:first-child { margin-top: 0; }
     .tk-group::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-    .tk-group.is-overdue { color: #ef4444; }
+    .tk-group.is-overdue { color: var(--danger); }
     .tk-row { position: relative; display: flex; align-items: flex-start; gap: 4px; margin-bottom: 8px; padding: 8px 6px 8px 4px; border-radius: 16px; border: 1px solid var(--border); background: var(--elevated); overflow: hidden; transition: border-color .2s, background-color .3s, box-shadow .2s; }
     .tk-row::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: transparent; }
     .tk-row.is-soon::before { background: #f59e0b; }
@@ -188,11 +204,11 @@
     }
     .tk-row.is-square .tk-box { border-radius: 7px; }
     .tk-row.is-square.is-done .tk-box { background: #a855f7; border-color: #a855f7; }
-    .tk-habit { color: #a855f7; font-weight: 700; }
+    .tk-habit { color: var(--habit); font-weight: 700; }
 
     .dl-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; line-height: 1.5; white-space: nowrap; background: var(--card); color: var(--muted); }
-    .dl-chip.is-soon { background: rgba(245, 158, 11, .15); color: #d97706; }
-    .dl-chip.is-late { background: rgba(239, 68, 68, .15); color: #ef4444; }
+    .dl-chip.is-soon { background: rgba(245, 158, 11, .15); color: var(--warn); }
+    .dl-chip.is-late { background: rgba(239, 68, 68, .15); color: var(--danger); }
 
     /* Geser baris: kanan = edit, kiri = hapus */
     [data-sw] { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
@@ -229,8 +245,10 @@
     .bn button.is-active { flex-grow: 2.6; background: #f4efea; color: #1b1715; }
     .bn button.is-active svg { color: #c97136; }
     .bn button.is-active span { max-width: 120px; margin-left: 8px; opacity: 1; }
-    html.light .bn { background: #241e1b; border-color: #241e1b; box-shadow: 0 10px 28px rgba(36, 30, 27, .28); }
-    html.light .bn button.is-active { background: #fff6ec; }
+    html.light .bn { background: #fff; border-color: var(--border); box-shadow: 0 10px 28px rgba(36, 30, 27, .16); }
+    html.light .bn button { color: var(--muted); }
+    html.light .bn button.is-active { background: #241e1b; color: #fff; }
+    html.light .bn button.is-active svg { color: #e8a06b; }
     .fab { bottom: calc(88px + env(safe-area-inset-bottom)); }
 
     .wordmark { font-family: 'Inter', system-ui, sans-serif; margin: 0; font-size: 24px; font-weight: 400; line-height: 1; letter-spacing: -.04em; color: var(--text); }
@@ -308,29 +326,23 @@
         </button>
       </nav>
 
-      <!-- Right Controls: AI Voice Assistant + Language + Theme + Backup JSON -->
+      <!-- Right Controls: Asisten Suara AI + Language + Theme + Backup JSON -->
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- 1. AI Voice Assistant Button -->
-        <button onclick="openAiVoiceModal()" title="AI Voice Assistant" aria-label="AI Voice Assistant"
+        <!-- 1. Asisten Suara AI Button -->
+        <button onclick="openAiVoiceModal()" title="Asisten Suara AI" aria-label="Asisten Suara AI"
           class="p-2 rounded-full bg-pebble-accentSoft border border-pebble-accent/40 text-pebble-accent hover:bg-pebble-accent hover:text-white transition-all flex items-center justify-center">
           <i data-lucide="mic" class="w-4 h-4"></i>
         </button>
 
-        <!-- 2. Language Switcher (ID / EN) -->
-        <button onclick="toggleLanguage()" id="lang-toggle-btn" title="Ganti Bahasa / Switch Language"
-          class="px-2.5 py-1.5 rounded-full bg-pebble-card border border-pebble-border text-xs font-bold hover:border-pebble-accent transition-colors">
-          ID
-        </button>
-
         <!-- 3. Theme Switcher (Dark / Light) -->
-        <button onclick="toggleTheme()" id="theme-toggle-btn" title="Ganti Tema / Switch Theme"
+        <button onclick="toggleTheme()" id="theme-toggle-btn" title="Ganti Tema"
           class="p-2 rounded-full bg-pebble-card border border-pebble-border hover:border-pebble-accent transition-colors" aria-label="Ganti Tema">
           <i data-lucide="sun" id="theme-icon-sun" class="w-4 h-4 hidden"></i>
           <i data-lucide="moon" id="theme-icon-moon" class="w-4 h-4"></i>
         </button>
 
-        <!-- 4. Backup Data JSON Button -->
-        <button onclick="openBackupModal()" title="Backup & Restore Data JSON" aria-label="Backup Data JSON"
+        <!-- 4. Cadangkan Data Button -->
+        <button onclick="openBackupModal()" title="Cadangkan & Pulihkan Data" aria-label="Cadangkan Data"
           class="p-2 rounded-full bg-pebble-card border border-pebble-border hover:border-pebble-accent text-pebble-text hover:text-pebble-accent transition-colors">
           <i data-lucide="database-backup" class="w-4 h-4"></i>
         </button>
@@ -424,9 +436,9 @@
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-pebble-muted flex items-center gap-1.5">
                 <i data-lucide="clock" class="w-3.5 h-3.5 text-pebble-accent"></i>
-                <span data-i18n="precisionClockLabel">Jam Presisi Real-Time</span>
+                <span data-i18n="precisionClockLabel">Jam Presisi</span>
               </span>
-              <span class="text-[11px] font-mono text-pebble-sage font-semibold">WIB • LIVE</span>
+              <span class="text-[11px] font-mono text-pebble-sage font-semibold">WIB • LANGSUNG</span>
             </div>
 
             <div class="py-1">
@@ -460,7 +472,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
               <div class="flex items-center justify-between mb-2.5">
-                <span class="text-xs font-bold uppercase tracking-wider text-pebble-muted" data-i18n="moodLabel">Suasana Hati (Mood)</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-pebble-muted" data-i18n="moodLabel">Suasana Hati</span>
                 <span id="mood-status-text" class="text-xs font-semibold text-pebble-accent">-</span>
               </div>
               <div class="grid grid-cols-5 gap-1.5" id="mood-buttons-row"></div>
@@ -474,12 +486,12 @@
             </div>
           </div>
 
-          <!-- Riwayat Mood & Energi 7 Hari Terakhir -->
+          <!-- Riwayat Suasana Hati & Energi 7 Hari Terakhir -->
           <div class="pt-4 border-t border-pebble-border space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold uppercase tracking-wider text-pebble-muted flex items-center gap-1.5">
                 <i data-lucide="history" class="w-3.5 h-3.5 text-pebble-accent"></i>
-                <span data-i18n="moodHistoryTitle">Riwayat Mood & Energi (7 Hari)</span>
+                <span data-i18n="moodHistoryTitle">Riwayat Suasana Hati & Energi (7 Hari)</span>
               </span>
               <span id="mood-history-date-badge" class="text-[11px] font-mono text-pebble-muted"></span>
             </div>
@@ -507,7 +519,7 @@
           <div class="flex items-center justify-between">
             <h3 class="font-bold text-base flex items-center gap-2">
               <i data-lucide="pin" class="w-4 h-4 text-pebble-accent"></i>
-              <span data-i18n="pinnedNotesHeading">Catatan Tersemat (Keep)</span>
+              <span data-i18n="pinnedNotesHeading">Catatan Tersemat</span>
             </h3>
             <button onclick="switchMainPillar('notes', 'notebook')" class="text-xs font-semibold text-pebble-accent hover:underline" data-i18n="viewAllNotes">
               Lihat Semua →
@@ -521,7 +533,7 @@
       <div id="subview-day-tasks" class="subview-day hidden space-y-5 animate-view">
         <div class="rounded-3xl bg-pebble-card border border-pebble-border p-4 shadow-sm space-y-3.5">
           <div>
-            <h3 class="font-bold text-lg" data-i18n="allTasksTitle">Daftar Tugas & To-Do</h3>
+            <h3 class="font-bold text-lg" data-i18n="allTasksTitle">Daftar Tugas</h3>
             <p id="tk-summary" class="tk-summary" aria-live="polite"></p>
             <div class="tk-progress" aria-hidden="true"><i id="tk-progress-fill"></i></div>
           </div>
@@ -623,7 +635,7 @@
                 <p class="text-[11px] text-pebble-muted uppercase font-bold" data-i18n="selectedDateAgenda">Agenda Tanggal</p>
                 <h4 id="calendar-selected-date-title" class="font-bold text-base mt-0.5">2026-12-24</h4>
               </div>
-              <button onclick="openQuickAddModal('event')" class="px-3.5 py-2 rounded-2xl bg-pebble-accent text-white text-xs font-bold">+ Event</button>
+              <button onclick="openQuickAddModal('event')" class="px-3.5 py-2 rounded-2xl bg-pebble-accent text-white text-xs font-bold">+ Agenda</button>
             </div>
             <div id="calendar-selected-items" class="space-y-2.5"></div>
           </div>
@@ -680,9 +692,9 @@
           <!-- Focus Presets & Linked Task -->
           <div id="timer-focus-controls" class="max-w-lg mx-auto space-y-4">
             <div class="grid grid-cols-3 gap-2">
-              <button onclick="applyFocusPreset(25, 5)" class="py-2 rounded-2xl bg-pebble-elevated hover:border-pebble-accent border border-pebble-border text-xs font-bold">25 / 5 min</button>
-              <button onclick="applyFocusPreset(50, 10)" class="py-2 rounded-2xl bg-pebble-elevated hover:border-pebble-accent border border-pebble-border text-xs font-bold">50 / 10 min</button>
-              <button onclick="applyFocusPreset(90, 20)" class="py-2 rounded-2xl bg-pebble-elevated hover:border-pebble-accent border border-pebble-border text-xs font-bold">90 / 20 min</button>
+              <button onclick="applyFocusPreset(25, 5)" class="py-2 rounded-2xl bg-pebble-elevated hover:border-pebble-accent border border-pebble-border text-xs font-bold">25 / 5 mnt</button>
+              <button onclick="applyFocusPreset(50, 10)" class="py-2 rounded-2xl bg-pebble-elevated hover:border-pebble-accent border border-pebble-border text-xs font-bold">50 / 10 mnt</button>
+              <button onclick="applyFocusPreset(90, 20)" class="py-2 rounded-2xl bg-pebble-elevated hover:border-pebble-accent border border-pebble-border text-xs font-bold">90 / 20 mnt</button>
             </div>
             <div>
               <label class="block text-xs text-pebble-muted mb-1" data-i18n="workingOnLabel">Sedang Mengerjakan Tugas:</label>
@@ -726,7 +738,7 @@
           <div class="pt-4 border-t border-pebble-border flex items-center justify-around text-center">
             <div>
               <p class="text-[11px] text-pebble-muted" data-i18n="focusTodayMinutes">Fokus Hari Ini</p>
-              <p id="focus-stat-minutes" class="font-mono text-lg font-bold text-pebble-accent">0 min</p>
+              <p id="focus-stat-minutes" class="font-mono text-lg font-bold text-pebble-accent">0 mnt</p>
             </div>
             <div>
               <p class="text-[11px] text-pebble-muted" data-i18n="focusSessionsCount">Sesi Selesai</p>
@@ -896,7 +908,7 @@
                   <option value="savings" data-i18n="gcatSavings">Tabungan & Finansial</option>
                   <option value="career" data-i18n="gcatCareer">Karier & Proyek</option>
                   <option value="health" data-i18n="gcatHealth">Kesehatan & Fisik</option>
-                  <option value="education" data-i18n="gcatEducation">Belajar & Skill</option>
+                  <option value="education" data-i18n="gcatEducation">Belajar & Keterampilan</option>
                   <option value="personal" data-i18n="gcatPersonal">Pribadi & Gaya Hidup</option>
                 </select>
               </div>
@@ -981,7 +993,7 @@
     <!-- ========================================================================= -->
     <section id="pillar-notes" class="pillar-section hidden space-y-5">
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-        <button onclick="switchSubTab('notes', 'notebook')" data-sub="notebook" class="sub-btn-notes px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0" data-i18n="subNotebook">Keep / Catatan</button>
+        <button onclick="switchSubTab('notes', 'notebook')" data-sub="notebook" class="sub-btn-notes px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0" data-i18n="subNotebook">Catatan</button>
         <button onclick="switchSubTab('notes', 'voice')" data-sub="voice" class="sub-btn-notes px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0" data-i18n="subVoice">Catatan Suara</button>
         <button onclick="switchSubTab('notes', 'vision')" data-sub="vision" class="sub-btn-notes px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-all shrink-0" data-i18n="subVision">Papan Visi</button>
       </div>
@@ -1037,7 +1049,7 @@
   </main>
 
   <!-- ==================== FLOATING QUICK ADD (+) BUTTON ==================== -->
-  <button onclick="openQuickAddModal(state.activePillar === 'day' && state.activeSubTabs.day === 'agenda' ? 'agenda' : 'task')" title="Quick Add (+)" class="fab fixed md:bottom-7 right-5 z-40 w-14 h-14 rounded-full bg-pebble-accent text-white shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform">
+  <button onclick="openQuickAddModal(state.activePillar === 'day' && state.activeSubTabs.day === 'agenda' ? 'agenda' : 'task')" title="Tambah Cepat (+)" class="fab fixed md:bottom-7 right-5 z-40 w-14 h-14 rounded-full bg-pebble-accent text-white shadow-xl flex items-center justify-center hover:scale-105 active:scale-95 transition-transform">
     <i data-lucide="plus" class="w-6 h-6"></i>
   </button>
 
@@ -1200,9 +1212,9 @@
       <form onsubmit="submitHealthItem(event)" class="space-y-3">
         <input type="text" id="health-item-name" required placeholder="Nama rutinitas / suplemen..." class="w-full px-3.5 py-2.5 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs" />
         <select id="health-item-bucket" class="w-full px-3.5 py-2.5 rounded-2xl bg-pebble-elevated border border-pebble-border text-xs">
-          <option value="morning" data-i18n="bucketMorning">Pagi (Morning)</option>
-          <option value="allday" data-i18n="bucketAllday">Sepanjang Hari (All Day)</option>
-          <option value="evening" data-i18n="bucketEvening">Malam (Evening)</option>
+          <option value="morning" data-i18n="bucketMorning">Pagi</option>
+          <option value="allday" data-i18n="bucketAllday">Sepanjang Hari</option>
+          <option value="evening" data-i18n="bucketEvening">Malam</option>
         </select>
         <div id="supplement-fields" class="hidden space-y-3">
           <div class="grid grid-cols-2 gap-2">
@@ -1245,7 +1257,7 @@
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-pebble-accent animate-pulse"></span>
-          <h3 class="font-bold text-lg" data-i18n="aiVoiceTitle">Asisten AI Voice</h3>
+          <h3 class="font-bold text-lg" data-i18n="aiVoiceTitle">Asisten Suara AI</h3>
         </div>
         <button onclick="closeAiVoiceModal()" class="p-1.5 rounded-full bg-pebble-elevated hover:bg-pebble-border">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1253,7 +1265,7 @@
       </div>
 
       <p class="text-xs text-pebble-muted leading-relaxed" data-i18n="aiVoiceSubtitle">
-        Ucapkan perintah untuk mencatat tugas, pengingat, kebiasaan (habit), target (goals), belanja, atau catatan secara otomatis.
+        Ucapkan perintah untuk mencatat tugas, pengingat, kebiasaan, target, belanja, atau catatan secara otomatis.
       </p>
 
       <!-- Mic Visualizer & Trigger -->
@@ -1295,7 +1307,7 @@
   <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-3xl bg-pebble-card border border-pebble-border p-5 sm:p-6 shadow-2xl space-y-4 animate-view max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-lg" data-i18n="backupModalTitle">Backup Data & Perizinan</h3>
+        <h3 class="font-bold text-lg" data-i18n="backupModalTitle">Cadangan Data & Perizinan</h3>
         <button onclick="closeBackupModal()" class="p-1.5 rounded-full bg-pebble-elevated hover:bg-pebble-border">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -1306,7 +1318,7 @@
         <div>
           <h4 class="font-bold text-sm flex items-center gap-1.5">
             <i data-lucide="hard-drive-download" class="w-4 h-4 text-pebble-accent"></i>
-            <span data-i18n="backupSectionTitle">Backup & Restore Lokal (JSON)</span>
+            <span data-i18n="backupSectionTitle">Cadangkan & Pulihkan (JSON)</span>
           </h4>
           <p class="text-[11px] text-pebble-muted mt-1" data-i18n="backupSectionDesc">
             Simpan seluruh data tugas, jadwal, target, catatan, dan profil ke file JSON agar aman saat berganti perangkat atau membersihkan browser.
@@ -1335,7 +1347,7 @@
           </h4>
           <p class="text-[11px] text-pebble-muted mt-1">
             Buat kode pasangan, lalu kirim kode itu ke Ode di chat Muse. Setelah aplikasi ini
-            di-deploy ke Netlify, agenda hari ini akan tersinkron otomatis setiap ada perubahan,
+            dipasang di Netlify, agenda hari ini akan tersinkron otomatis setiap ada perubahan,
             sehingga Ode bisa memeriksa jadwal/tugasmu dan mengingatkan lewat chat.
           </p>
         </div>
@@ -1368,7 +1380,7 @@
         <div class="space-y-2 text-xs">
           <div class="flex items-center justify-between p-2.5 rounded-xl bg-pebble-card border border-pebble-border">
             <div>
-              <p class="font-semibold" data-i18n="permMicLabel">Mikrofon (AI Voice & Memo)</p>
+              <p class="font-semibold" data-i18n="permMicLabel">Mikrofon (Asisten Suara & Memo)</p>
               <p id="perm-mic-status" class="text-[10px] text-pebble-muted">Checking...</p>
             </div>
             <button type="button" onclick="requestMicrophonePermission()" class="px-3 py-1.5 rounded-xl bg-pebble-accentSoft text-pebble-accent font-bold text-[11px] hover:bg-pebble-accent hover:text-white transition-colors" data-i18n="grantBtn">
@@ -1426,11 +1438,11 @@
     const STORAGE_KEY = 'roplanner_data_v3';
 
     const HARI_SHORT_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-    const HARI_SHORT_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    
     const HARI_FULL_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-    const HARI_FULL_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    
     const BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    const BULAN_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    
 
     // ==================== TRANSLATIONS (ID & EN) ====================
     const I18N = {
@@ -1452,13 +1464,13 @@
         catWork: 'Kerja',
         catSchedule: 'Jadwal',
         catHabits: 'Kebiasaan',
-        precisionClockLabel: 'Jam Presisi Real-Time',
+        precisionClockLabel: 'Jam Presisi',
         nextReminderLabel: 'Pengingat Berikutnya',
         test10MinBtn: '+10m Tes',
         noUpcomingReminder: 'Tidak ada pengingat aktif',
-        moodLabel: 'Suasana Hati (Mood)',
+        moodLabel: 'Suasana Hati',
         energyLabel: 'Level Energi',
-        moodHistoryTitle: 'Riwayat Mood & Energi (7 Hari)',
+        moodHistoryTitle: 'Riwayat Suasana Hati & Energi (7 Hari)',
         moodRough: 'Berat',
         moodLow: 'Rendah',
         moodOkay: 'Biasa',
@@ -1466,9 +1478,9 @@
         moodGreat: 'Luar Biasa',
         todayScheduleHeading: 'Jadwal & Pengingat Hari Ini',
         todayTasksHeading: 'Tugas & Kebiasaan Hari Ini',
-        pinnedNotesHeading: 'Catatan Tersemat (Keep)',
+        pinnedNotesHeading: 'Catatan Tersemat',
         viewAllNotes: 'Lihat Semua →',
-        allTasksTitle: 'Daftar Tugas & To-Do',
+        allTasksTitle: 'Daftar Tugas',
         filterAll: 'Semua',
         filterToday: 'Hari Ini',
         filterActive: 'Aktif',
@@ -1496,7 +1508,7 @@
         hoursLabel: 'Jam',
         minutesLabel: 'Menit',
         secondsLabel: 'Detik',
-        resetBtn: 'Reset',
+        resetBtn: 'Ulang',
         startBtn: '▶ Mulai',
         pauseBtn: '⏸ Jeda',
         focusTodayMinutes: 'Fokus Hari Ini',
@@ -1512,7 +1524,7 @@
         addStepBtn: '+ Langkah',
         supplementsTitle: 'Jadwal & Stok Suplemen',
         addSuppBtn: '+ Suplemen',
-        stepsHeading: 'Langkah Harian (Steps)',
+        stepsHeading: 'Langkah Harian',
         stepsGoalText: 'Target harian: 8.000 langkah',
         saveBtn: 'Simpan',
         subGroceries: 'Belanja',
@@ -1532,9 +1544,9 @@
         mealAppliedToast: 'Menu dari riwayat diterapkan ke hari ini!',
         applyMealBtn: 'Pakai Lagi',
         emptyMealHistory: 'Belum ada riwayat menu tersimpan. Klik "Simpan Riwayat" untuk mencatat menu hari ini.',
-        mealBreakfast: 'Sarapan (Breakfast)',
-        mealLunch: 'Makan Siang (Lunch)',
-        mealDinner: 'Makan Malam (Dinner)',
+        mealBreakfast: 'Sarapan',
+        mealLunch: 'Makan Siang',
+        mealDinner: 'Makan Malam',
         mealSnack: 'Camilan & Minuman',
         goalsPromptTitle: 'Buat Target Baru',
         goalsPromptSub: 'Atur target moneter (tabungan/dana) maupun target pencapaian lainnya dengan persentase langkah kustom.',
@@ -1545,7 +1557,7 @@
         gcatSavings: 'Tabungan & Finansial',
         gcatCareer: 'Karier & Proyek',
         gcatHealth: 'Kesehatan & Fisik',
-        gcatEducation: 'Belajar & Skill',
+        gcatEducation: 'Belajar & Keterampilan',
         gcatPersonal: 'Pribadi & Gaya Hidup',
         goalTargetAmountLabel: 'Target Nominal (Rp)',
         goalCurrentAmountLabel: 'Dana Terkumpul Awal (Rp)',
@@ -1569,7 +1581,7 @@
         goalMilestonePlaceholder: 'Tambah sub-target / milestone...',
         emptyGoals: 'Belum ada target dibuat. Buat target moneter atau target impianmu di atas!',
         deleteText: 'Hapus',
-        subNotebook: 'Keep / Catatan',
+        subNotebook: 'Catatan',
         subVoice: 'Catatan Suara',
         subVision: 'Papan Visi',
         searchNotesPlaceholder: 'Cari catatan atau checklist...',
@@ -1604,28 +1616,28 @@
         saveProfileBtn: 'Simpan Perubahan',
         uploadAvatarBtn: 'Unggah gambar untuk karakter ini',
         removeAvatarBtn: 'Hapus gambar',
-        bucketMorning: 'Pagi (Morning)',
-        bucketAllday: 'Sepanjang Hari (All Day)',
-        bucketEvening: 'Malam (Evening)',
+        bucketMorning: 'Pagi',
+        bucketAllday: 'Sepanjang Hari',
+        bucketEvening: 'Malam',
         alarmRingBadge: 'Waktunya Sekarang!',
         dismissAlarmBtn: 'Mengerti & Matikan Alarm',
         emptySchedule: 'Belum ada jadwal untuk tanggal ini.',
-        emptyTasks: 'Belum ada tugas. Tekan + atau gunakan AI Voice untuk menambah.',
-        aiVoiceTitle: 'Asisten AI Voice',
-        aiVoiceSubtitle: 'Ucapkan perintah untuk mencatat tugas, pengingat, kebiasaan (habit), target (goals), belanja, atau catatan secara otomatis.',
+        emptyTasks: 'Belum ada tugas. Tekan + atau gunakan asisten suara untuk menambah.',
+        aiVoiceTitle: 'Asisten Suara AI',
+        aiVoiceSubtitle: 'Ucapkan perintah untuk mencatat tugas, pengingat, kebiasaan, target, belanja, atau catatan secara otomatis.',
         aiVoiceReady: 'Ketuk mikrofon untuk mulai berbicara',
         aiVoiceListening: 'Mendengarkan suara Anda...',
         aiVoiceInputPlaceholder: 'Atau ketik perintah AI di sini...',
         aiSendBtn: 'Proses',
         aiExamplesLabel: 'Contoh Perintah Suara:',
-        backupModalTitle: 'Backup Data & Perizinan',
-        backupSectionTitle: 'Backup & Restore Lokal (JSON)',
+        backupModalTitle: 'Cadangan Data & Perizinan',
+        backupSectionTitle: 'Cadangkan & Pulihkan (JSON)',
         backupSectionDesc: 'Simpan seluruh data tugas, jadwal, target, catatan, dan profil ke file JSON agar aman saat berganti perangkat atau membersihkan browser.',
         exportJsonBtn: 'Ekspor JSON',
         importJsonBtn: 'Impor JSON',
         permSectionTitle: 'Perizinan Perangkat (Web & APK)',
         permSectionDesc: 'Aktifkan izin mikrofon, notifikasi pengingat, dan penyimpanan permanen agar fitur suara & alarm berjalan lancar di browser maupun APK.',
-        permMicLabel: 'Mikrofon (AI Voice & Memo)',
+        permMicLabel: 'Mikrofon (Asisten Suara & Memo)',
         permNotifLabel: 'Notifikasi & Alarm Jadwal',
         permStorageLabel: 'Penyimpanan Persisten',
         grantBtn: 'Izinkan',
@@ -1633,205 +1645,7 @@
         resetAllBtn: 'Hapus Semua Data',
         resetConfirmBtn: 'Klik Lagi untuk Konfirmasi Hapus'
       },
-      en: {
-        appSubtitle: 'Precision Life & Time Planner',
-        navDay: 'Dashboard',
-        navHealth: 'Health',
-        navHome: 'Home',
-        navNotes: 'Notes',
-        subToday: 'Today',
-        subTasks: 'Tasks',
-        subCalendar: 'Calendar',
-        subWork: 'Work',
-        subAgenda: 'Agenda',
-        reminderWord: 'Reminders',
-        subTimer: 'Timer',
-        activeModeBadge: 'Active Focus',
-        catTasks: 'Tasks',
-        catWork: 'Work',
-        catSchedule: 'Schedule',
-        catHabits: 'Habits',
-        precisionClockLabel: 'Real-Time Precision Clock',
-        nextReminderLabel: 'Next Reminder',
-        test10MinBtn: '+10m Test',
-        noUpcomingReminder: 'No active reminders',
-        moodLabel: 'How I Feel (Mood)',
-        energyLabel: 'Energy Level',
-        moodHistoryTitle: 'Mood & Energy History (7 Days)',
-        moodRough: 'Rough',
-        moodLow: 'Low',
-        moodOkay: 'Okay',
-        moodGood: 'Good',
-        moodGreat: 'Great',
-        todayScheduleHeading: 'Today Schedule & Reminders',
-        todayTasksHeading: 'Today Tasks & Habits',
-        pinnedNotesHeading: 'Pinned Keep Notes',
-        viewAllNotes: 'View All →',
-        allTasksTitle: 'Tasks & To-Do List',
-        filterAll: 'All',
-        filterToday: 'Today',
-        filterActive: 'Active',
-        filterDone: 'Done',
-        taskInputPlaceholder: 'Write a new task...',
-        optPersonal: 'Personal',
-        optGroup: 'Group',
-        optWork: 'Work',
-        optHealth: 'Health',
-        todayBtn: 'Today',
-        selectedDateAgenda: 'Selected Date Agenda',
-        workWorkspaceTitle: 'Work & Projects',
-        workWorkspaceSub: 'Organize daily and weekly priority work tasks',
-        scopeDay: 'Day',
-        scopeWeek: 'Week',
-        workTaskPlaceholder: 'Add a work task...',
-        prioHigh: 'High Priority',
-        prioMedium: 'Medium',
-        prioLow: 'Low',
-        addBtn: 'Add',
-        modeFocus: 'Focus',
-        modeCountdown: 'Countdown',
-        modeStopwatch: 'Stopwatch',
-        workingOnLabel: 'Working On Task:',
-        hoursLabel: 'Hours',
-        minutesLabel: 'Minutes',
-        secondsLabel: 'Seconds',
-        resetBtn: 'Reset',
-        startBtn: '▶ Start',
-        pauseBtn: '⏸ Pause',
-        focusTodayMinutes: 'Focus Today',
-        focusSessionsCount: 'Sessions Done',
-        subHabits: 'Habits',
-        subSelfCare: 'Self-care',
-        subSupplements: 'Supplements',
-        subFitness: 'Fitness',
-        habitTrackerTitle: 'Habit Consistency',
-        habitTrackerSub: 'Track your daily healthy habit completion rate',
-        addHabitBtn: '+ Habit',
-        selfcareTitle: 'Self-Care Routines',
-        addStepBtn: '+ Step',
-        supplementsTitle: 'Supplements Intake & Stock',
-        addSuppBtn: '+ Supplement',
-        stepsHeading: 'Daily Steps',
-        stepsGoalText: 'Daily goal: 8,000 steps',
-        saveBtn: 'Save',
-        subGroceries: 'Groceries',
-        subMeals: 'Meals',
-        subGoals: 'Goals',
-        groceriesListTitle: 'Groceries List',
-        groceriesSubtitle: 'Track daily shopping items and check off purchased goods',
-        clearDoneGroceriesBtn: 'Clear Checked',
-        groceryPlaceholder: 'Grocery item name (e.g., Rice, Eggs)...',
-        groceryQtyPlaceholder: 'Qty / Note (optional)',
-        emptyGroceries: 'Your grocery list is empty.',
-        mealMenuTitle: 'Today Meal Plan',
-        mealHistoryTitle: 'Saved Meal History',
-        mealHistorySubtitle: 'Past daily meal plans saved for future reference',
-        saveMealHistoryBtn: 'Save to History',
-        mealSavedToast: 'Today meal plan saved to history!',
-        mealAppliedToast: 'Historical meal plan applied to today!',
-        applyMealBtn: 'Reuse',
-        emptyMealHistory: 'No saved meal history yet. Click "Save to History" to archive today meals.',
-        mealBreakfast: 'Breakfast',
-        mealLunch: 'Lunch',
-        mealDinner: 'Dinner',
-        mealSnack: 'Snacks & Drinks',
-        goalsPromptTitle: 'Create a New Goal',
-        goalsPromptSub: 'Set monetary savings targets or general milestones with customizable step percentage.',
-        goalTypeMonetary: '💰 Monetary Goal',
-        goalTypeGeneral: '🎯 General Goal',
-        goalNameLabel: 'Goal Name',
-        goalCategoryLabel: 'Category',
-        gcatSavings: 'Savings & Finance',
-        gcatCareer: 'Career & Projects',
-        gcatHealth: 'Health & Fitness',
-        gcatEducation: 'Learning & Skills',
-        gcatPersonal: 'Personal & Lifestyle',
-        goalTargetAmountLabel: 'Target Amount (Rp)',
-        goalCurrentAmountLabel: 'Initial Saved Amount (Rp)',
-        goalInitProgressLabel: 'Initial Progress (%)',
-        goalUnitLabel: 'Unit / Target Scope (Optional)',
-        goalUnitPlaceholder: 'e.g., 12 Books, 10 Km, or 30 Modules',
-        goalStepPercentLabel: 'Increment per Click (%)',
-        goalDeadlineLabel: 'Deadline (Optional)',
-        goalWhyLabel: 'Motivation Note (Optional)',
-        goalWhyPlaceholder: 'Why this goal matters to you...',
-        goalPlaceholder: 'e.g., Emergency Fund Rp 10M or Run 10 km...',
-        createGoalBtn: '+ Save Goal',
-        goalRemainingLabel: 'Remaining',
-        goalAchievedBadge: 'Achieved! 🎉',
-        goalDaysLeft: 'days left',
-        goalOverdue: 'Past deadline',
-        goalDailyRec: 'Suggested saving',
-        goalPerDay: '/day',
-        goalCustomDepositPlaceholder: 'Add custom Rp...',
-        goalDepositBtn: '+ Add',
-        goalMilestonePlaceholder: 'Add sub-goal / milestone...',
-        emptyGoals: 'No goals yet. Create your monetary or personal goal above!',
-        deleteText: 'Delete',
-        subNotebook: 'Keep / Notebook',
-        subVoice: 'Voice Notes',
-        subVision: 'Vision Board',
-        searchNotesPlaceholder: 'Search notes or checklists...',
-        newNoteBtn: '+ New Note',
-        voiceNotesTitle: 'Record Voice Note',
-        voiceNotesSub: 'Capture quick voice memos directly inside your daily planner.',
-        startRecordBtn: 'Start Recording',
-        stopRecordBtn: 'Stop & Save',
-        visionBoardTitle: 'Vision Board & Affirmations',
-        visionTitlePlaceholder: 'Dream title / affirmation...',
-        visionDescPlaceholder: 'Short description...',
-        quickAddTitle: 'Quick Add',
-        typeTask: 'Task',
-        typeReminder: 'Reminder',
-        typeEvent: 'Event',
-        typeNote: 'Note',
-        titleLabel: 'Title',
-        dateLabel: 'Date',
-        timeSecLabel: 'Time (Seconds)',
-        categoryLabel: 'Category',
-        deadlineLabel: 'Deadline (optional)',
-        deadlineWord: 'Deadline',
-        overdueWord: 'Overdue',
-        clearDeadlineBtn: 'Clear',
-        noteContentLabel: 'Note Body',
-        checklistLabel: 'Checklist items (comma separated, optional)',
-        colorLabel: 'Color:',
-        profileModalTitle: 'Profile & Clash Royale Avatar',
-        userNameLabel: 'User Name',
-        chooseAvatarLabel: 'Choose Clash Royale Character (18)',
-        avatarBgLabel: 'Avatar Background Color',
-        saveProfileBtn: 'Save Changes',
-        uploadAvatarBtn: 'Upload a picture for this character',
-        removeAvatarBtn: 'Remove picture',
-        bucketMorning: 'Morning',
-        bucketAllday: 'All Day',
-        bucketEvening: 'Evening',
-        alarmRingBadge: 'It Is Time!',
-        dismissAlarmBtn: 'Got It & Dismiss Alarm',
-        emptySchedule: 'No schedule items for this date.',
-        emptyTasks: 'No tasks yet. Tap + or use AI Voice to add one.',
-        aiVoiceTitle: 'AI Voice Assistant',
-        aiVoiceSubtitle: 'Speak naturally to automatically record tasks, reminders, habits, goals, groceries, or notes.',
-        aiVoiceReady: 'Tap the microphone to start speaking',
-        aiVoiceListening: 'Listening to your voice...',
-        aiVoiceInputPlaceholder: 'Or type an AI command here...',
-        aiSendBtn: 'Run',
-        aiExamplesLabel: 'Voice Command Examples:',
-        backupModalTitle: 'Backup Data & Permissions',
-        backupSectionTitle: 'Local Backup & Restore (JSON)',
-        backupSectionDesc: 'Export all tasks, schedules, goals, notes, and profile settings to a JSON file for safe keeping or device transfer.',
-        exportJsonBtn: 'Export JSON',
-        importJsonBtn: 'Import JSON',
-        permSectionTitle: 'Device Permissions (Web & APK)',
-        permSectionDesc: 'Enable microphone, reminder notifications, and persistent storage so voice and alarm features work smoothly in browser or APK.',
-        permMicLabel: 'Microphone (AI Voice & Memos)',
-        permNotifLabel: 'Notifications & Schedule Alarms',
-        permStorageLabel: 'Persistent Storage',
-        grantBtn: 'Allow',
-        resetDataHint: 'Want to clear all data?',
-        resetAllBtn: 'Clear All Data',
-        resetConfirmBtn: 'Click Again to Confirm Reset'
-      }
+      
     };
 
     // ==================== CLASH ROYALE AVATAR PRESETS (19 CHARACTERS) ====================
@@ -2203,7 +2017,6 @@
         bg: '#E08E55'
       },
       theme: 'dark',
-      lang: 'id',
       activePillar: 'day',
       activeSubTabs: {
         day: 'today',
@@ -2462,8 +2275,7 @@
     }
 
     function t(key) {
-      const langPack = I18N[state.lang] || I18N.id;
-      return langPack[key] || I18N.id[key] || key;
+      return I18N.id[key] || key;
     }
 
     function refreshIcons() {
@@ -2514,7 +2326,7 @@
       }
     }
 
-    // ==================== THEME & LANGUAGE SWITCHERS ====================
+    // ==================== TEMA & TEKS ====================
     function applyTheme() {
       const htmlEl = document.documentElement;
       const sunIcon = document.getElementById('theme-icon-sun');
@@ -2541,9 +2353,6 @@
     }
 
     function applyTranslations() {
-      const langBtn = document.getElementById('lang-toggle-btn');
-      if (langBtn) langBtn.textContent = state.lang.toUpperCase();
-
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         el.textContent = t(key);
@@ -2555,12 +2364,7 @@
       });
     }
 
-    function toggleLanguage() {
-      state.lang = state.lang === 'id' ? 'en' : 'id';
-      saveState();
-      applyTranslations();
-      renderAll();
-    }
+    
 
     // ==================== NAVIGATION (4 PILLARS & SUB-TABS) ====================
     function switchMainPillar(pillar, subTab = null) {
@@ -2715,7 +2519,7 @@
       state.items.unshift({
         id: 'rem-' + Date.now(),
         type: 'reminder',
-        title: state.lang === 'en' ? '10-Minute Scheduled Reminder' : 'Pengingat Terjadwal 10 Menit',
+        title: 'Pengingat Terjadwal 10 Menit',
         category: 'personal',
         date: dateStr,
         time: timeStr,
@@ -2726,9 +2530,7 @@
       saveState();
       renderAll();
       showToast(
-        state.lang === 'en'
-          ? `Reminder set for ${timeStr} (+10 min)`
-          : `Pengingat disetel pada ${timeStr} (+10 menit)`,
+        `Pengingat disetel pada ${timeStr} (+10 menit)`,
         'success'
       );
     }
@@ -2758,8 +2560,8 @@
     function formatReadableDate(isoStr) {
       const [y, m, d] = isoStr.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
-      const dayName = state.lang === 'en' ? HARI_FULL_EN[dt.getDay()] : HARI_FULL_ID[dt.getDay()];
-      const monthName = state.lang === 'en' ? BULAN_EN[m - 1] : BULAN_ID[m - 1];
+      const dayName = HARI_FULL_ID[dt.getDay()];
+      const monthName = BULAN_ID[m - 1];
       return `${dayName}, ${d} ${monthName} ${y}`;
     }
 
@@ -2776,7 +2578,7 @@
     function deadlineChip(item) {
       const d = deadlineMoment(item);
       if (!d) return '';
-      const months = state.lang === 'en' ? BULAN_EN : BULAN_ID;
+      const months = BULAN_ID;
       const when = `${d.getDate()} ${months[d.getMonth()].slice(0, 3)}` +
         (item.deadline.length > 10 ? ` ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '');
       if (isOverdue(item)) return ` <span class="dl-chip is-late">${t('overdueWord')} ${when}</span>`;
@@ -2797,10 +2599,10 @@
 
       // Greeting based on hour
       const hr = new Date().getHours();
-      let greetPrefix = state.lang === 'en' ? 'Good evening' : 'Selamat malam';
-      if (hr >= 4 && hr < 11) greetPrefix = state.lang === 'en' ? 'Good morning' : 'Selamat pagi';
-      else if (hr >= 11 && hr < 15) greetPrefix = state.lang === 'en' ? 'Good afternoon' : 'Selamat siang';
-      else if (hr >= 15 && hr < 18) greetPrefix = state.lang === 'en' ? 'Good afternoon' : 'Selamat sore';
+      let greetPrefix = 'Selamat malam';
+      if (hr >= 4 && hr < 11) greetPrefix = 'Selamat pagi';
+      else if (hr >= 11 && hr < 15) greetPrefix = 'Selamat siang';
+      else if (hr >= 15 && hr < 18) greetPrefix = 'Selamat sore';
 
       const greetEl = document.getElementById('greeting-heading');
       if (greetEl) greetEl.textContent = `${greetPrefix}, ${state.userName}`;
@@ -2825,7 +2627,7 @@
 
       document.getElementById('today-progress-percent').textContent = `${pct}%`;
       document.getElementById('today-progress-count').textContent =
-        state.lang === 'en' ? `${doneCount} of ${totalCount} done` : `${doneCount} dari ${totalCount} selesai`;
+        `${doneCount} dari ${totalCount} selesai`;
 
       const ring = document.getElementById('progress-ring-circle');
       if (ring) {
@@ -2852,17 +2654,17 @@
         const sortedItems = dayItems.map(i => ({ ...i, date: selDate, done: itemDoneOn(i, selDate) })).sort((a, b) =>
           deadlineSort(a, b) || (a.time || '99:99').localeCompare(b.time || '99:99'));
         const itemRows = sortedItems.map(item => tkRow(item, { date: false })).join('');
-        const buckets = { morning: L('Pagi', 'Morning'), allday: L('Sepanjang hari', 'All day'), evening: L('Malam', 'Evening') };
+        const buckets = { morning: 'Pagi', allday: 'Sepanjang hari', evening: 'Malam' };
         const habitRows = state.habits.map(h => {
           const isDone = (h.doneDates || []).includes(habitTodayStr);
           return `
             <div class="tk-row is-square ${isDone ? 'is-done' : ''}" ${swAttr('habits', h.id)}>
-              <button type="button" class="tk-check" onclick="toggleHabitDate('${h.id}', '${habitTodayStr}')" aria-pressed="${isDone}" aria-label="${L('Tandai kebiasaan', 'Toggle habit')}">
+              <button type="button" class="tk-check" onclick="toggleHabitDate('${h.id}', '${habitTodayStr}')" aria-pressed="${isDone}" aria-label="${'Tandai kebiasaan'}">
                 <span class="tk-box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
               </button>
               <div class="tk-body">
                 <p class="tk-title"><span>${escapeHtml(h.title)}</span></p>
-                <div class="tk-meta"><span class="tk-habit">${L('Kebiasaan', 'Habit')}</span><span>${buckets[h.bucket] || buckets.allday}</span></div>
+                <div class="tk-meta"><span class="tk-habit">${'Kebiasaan'}</span><span>${buckets[h.bucket] || buckets.allday}</span></div>
               </div>
             </div>`;
         }).join('');
@@ -2896,7 +2698,7 @@
       const monday = new Date(base);
       monday.setDate(base.getDate() + mondayOffset);
 
-      const shortNames = state.lang === 'en' ? HARI_SHORT_EN : HARI_SHORT_ID;
+      const shortNames = HARI_SHORT_ID;
       let html = '';
       for (let i = 0; i < 7; i++) {
         const d = new Date(monday);
@@ -2974,7 +2776,7 @@
         Great: t('moodGreat')
       };
 
-      const shortDays = state.lang === 'en' ? HARI_SHORT_EN : HARI_SHORT_ID;
+      const shortDays = HARI_SHORT_ID;
       let html = '';
       for (let offset = -6; offset <= 0; offset++) {
         const d = new Date();
@@ -3050,11 +2852,11 @@
 
     function tkDateLabel(iso) {
       const offset = n => { const d = new Date(); d.setDate(d.getDate() + n); return getLocalDateISO(d); };
-      if (iso === offset(0)) return L('Hari ini', 'Today');
-      if (iso === offset(1)) return L('Besok', 'Tomorrow');
-      if (iso === offset(-1)) return L('Kemarin', 'Yesterday');
+      if (iso === offset(0)) return 'Hari ini';
+      if (iso === offset(1)) return 'Besok';
+      if (iso === offset(-1)) return 'Kemarin';
       const [y, m, d] = String(iso).split('-').map(Number);
-      const month = (state.lang === 'en' ? BULAN_EN : BULAN_ID)[m - 1];
+      const month = (BULAN_ID)[m - 1];
       if (!month) return escapeHtml(iso);
       return `${d} ${month.slice(0, 3)}${y === new Date().getFullYear() ? '' : ' ' + y}`;
     }
@@ -3063,11 +2865,11 @@
       const d = deadlineMoment(item);
       const overdue = isOverdue(item);
       const soon = !overdue && !item.done && d && d.getTime() - Date.now() < 48 * 3600 * 1000;
-      const cats = { group: L('Kelompok', 'Group'), personal: L('Pribadi', 'Personal'), work: L('Kerja', 'Work'), health: L('Kesehatan', 'Health') };
-      const types = { reminder: ['bell', L('Pengingat', 'Reminder')], event: ['calendar', 'Agenda'] };
+      const cats = { group: 'Kelompok', personal: 'Pribadi', work: 'Kerja', health: 'Kesehatan', education: 'Belajar' };
+      const types = { reminder: ['bell', 'Pengingat'], event: ['calendar', 'Agenda'] };
       const type = types[item.type];
       const time = String(item.time || '').replace(/^(\d\d:\d\d):00$/, '$1');
-      const toggleLabel = item.done ? L('Batalkan selesai', 'Mark as not done') : L('Tandai selesai', 'Mark as done');
+      const toggleLabel = item.done ? 'Batalkan selesai' : 'Tandai selesai';
       return `
         <div class="tk-row ${item.done ? 'is-done' : ''} ${overdue ? 'is-overdue' : ''} ${soon ? 'is-soon' : ''}" data-tk="${escapeHtml(item.id)}" ${swAttr('items', item.id)}>
           <button type="button" class="tk-check" onclick="tkToggle(this)" aria-pressed="${!!item.done}" aria-label="${toggleLabel}">
@@ -3079,9 +2881,9 @@
               ${type ? `<span><i data-lucide="${type[0]}"></i>${type[1]}</span>` : ''}
               <span>${cats[item.category] || escapeHtml(item.category || cats.personal)}</span>
               ${opt.date === false ? '' : `<span>${tkDateLabel(item.date || todayISO)}</span>`}
-              ${opt.priority ? `<span>${{ high: L('Prioritas tinggi', 'High priority'), medium: L('Prioritas sedang', 'Medium priority'), low: L('Prioritas rendah', 'Low priority') }[item.priority || 'medium'] || ''}</span>` : ''}
+              ${opt.priority ? `<span>${{ high: 'Prioritas tinggi', medium: 'Prioritas sedang', low: 'Prioritas rendah' }[item.priority || 'medium'] || ''}</span>` : ''}
               ${time ? `<span class="tk-time"><i data-lucide="clock"></i>${escapeHtml(time)}</span>` : ''}
-              ${item.repeat ? `<span><i data-lucide="repeat"></i>${item.repeat === 'daily' ? L('Setiap hari', 'Daily') : L('Setiap ' + ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][item.repeatDow], 'Weekly')}</span>` : ''}
+              ${item.repeat ? `<span><i data-lucide="repeat"></i>${item.repeat === 'daily' ? 'Setiap hari' : 'Setiap ' + ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][item.repeatDow]}</span>` : ''}
               ${deadlineChip(item)}
             </div>
           </div>
@@ -3115,17 +2917,17 @@
         .sort((a, b) =>
         (day(a) + (a.time || '99')).localeCompare(day(b) + (b.time || '99')));
       const groups = [
-        ['today', L('Hari ini', 'Today'), list.filter(i => !i.done && day(i) === today)],
-        ['next', L('Mendatang', 'Upcoming'), list.filter(i => !i.done && day(i) > today)],
-        ['overdue', L('Terlewat', 'Missed'), list.filter(i => !i.done && day(i) < today).reverse()],
-        ['done', L('Selesai', 'Done'), list.filter(i => i.done).reverse()]
+        ['today', 'Hari ini', list.filter(i => !i.done && day(i) === today)],
+        ['next', 'Mendatang', list.filter(i => !i.done && day(i) > today)],
+        ['overdue', 'Terlewat', list.filter(i => !i.done && day(i) < today).reverse()],
+        ['done', 'Selesai', list.filter(i => i.done).reverse()]
       ].filter(g => g[2].length);
       const open = list.filter(i => !i.done && day(i) >= today).length;
-      document.getElementById('ag-summary').textContent = L(`${open} agenda akan datang`, `${open} upcoming`);
-      document.getElementById('ag-add').setAttribute('aria-label', L('Tambah agenda', 'Add event'));
+      document.getElementById('ag-summary').textContent = `${open} agenda akan datang`;
+      document.getElementById('ag-add').setAttribute('aria-label', 'Tambah agenda');
       listEl.innerHTML = groups.map(([key, label, items]) =>
         `<h4 class="tk-group is-${key}">${label} · ${items.length}</h4>` + items.map(i => tkRow(i)).join('')).join('')
-        || `<div class="tk-empty"><i data-lucide="calendar-plus"></i><p>${L('Belum ada agenda atau pengingat.', 'No events or reminders yet.')}</p></div>`;
+        || `<div class="tk-empty"><i data-lucide="calendar-plus"></i><p>${'Belum ada agenda atau pengingat.'}</p></div>`;
     }
 
     function renderTasksView() {
@@ -3153,15 +2955,15 @@
       const total = tasks.length;
       const doneCount = views.done.length;
       const lateCount = tasks.filter(isOverdue).length;
-      document.getElementById('tk-summary').innerHTML = !total ? L('Belum ada tugas', 'No tasks yet')
-        : L(`${doneCount} dari ${total} selesai`, `${doneCount} of ${total} done`) +
-          (lateCount ? ` · <span class="is-alert">${lateCount} ${L('lewat tenggat', 'overdue')}</span>` : '');
+      document.getElementById('tk-summary').innerHTML = !total ? 'Belum ada tugas'
+        : `${doneCount} dari ${total} selesai` +
+          (lateCount ? ` · <span class="is-alert">${lateCount} ${'lewat tenggat'}</span>` : '');
       document.getElementById('tk-progress-fill').style.transform = `scaleX(${total ? doneCount / total : 0})`;
 
       const dateInp = document.getElementById('inline-task-date');
       if (dateInp && !dateInp.value) dateInp.value = today;
-      document.getElementById('tk-more').setAttribute('aria-label', L('Detail tugas', 'Task details'));
-      document.getElementById('tk-add').setAttribute('aria-label', L('Tambah tugas', 'Add task'));
+      document.getElementById('tk-more').setAttribute('aria-label', 'Detail tugas');
+      document.getElementById('tk-add').setAttribute('aria-label', 'Tambah tugas');
       tkDetailState();
 
       const visible = listEl.offsetParent !== null && !listEl.closest('.sk-on') && !document.getElementById('sk-boot');
@@ -3172,16 +2974,16 @@
 
       const filtered = [...views[filter]].sort(deadlineSort);
       if (!filtered.length) {
-        const msg = filter === 'done' ? L('Belum ada tugas yang selesai.', 'Nothing completed yet.')
-          : filter === 'active' && total ? L('Semua tugas sudah beres.', 'All tasks are done.')
-          : filter === 'today' && total ? L('Tidak ada tugas untuk hari ini.', 'Nothing for today.')
+        const msg = filter === 'done' ? 'Belum ada tugas yang selesai.'
+          : filter === 'active' && total ? 'Semua tugas sudah beres.'
+          : filter === 'today' && total ? 'Tidak ada tugas untuk hari ini.'
           : t('emptyTasks');
         listEl.innerHTML = `<div class="tk-empty"><i data-lucide="${filter === 'active' && total ? 'party-popper' : 'clipboard-list'}"></i><p>${msg}</p></div>`;
       } else {
         const groups = [
-          ['overdue', L('Lewat tenggat', 'Overdue'), filtered.filter(isOverdue)],
-          ['open', L('Perlu dikerjakan', 'To do'), filtered.filter(i => !i.done && !isOverdue(i))],
-          ['done', L('Selesai', 'Done'), filtered.filter(i => i.done)]
+          ['overdue', 'Lewat tenggat', filtered.filter(isOverdue)],
+          ['open', 'Perlu dikerjakan', filtered.filter(i => !i.done && !isOverdue(i))],
+          ['done', 'Selesai', filtered.filter(i => i.done)]
         ].filter(g => g[2].length);
         listEl.innerHTML = groups.map(([key, label, items]) =>
           (groups.length > 1 ? `<h4 class="tk-group is-${key}" data-flip="group-${key}">${label} · ${items.length}</h4>` : '') +
@@ -3262,15 +3064,13 @@
       const [y, m] = state.calendarViewDate.split('-').map(Number);
       const monthLabel = document.getElementById('calendar-month-label');
       if (monthLabel) {
-        const monthName = state.lang === 'en' ? BULAN_EN[m - 1] : BULAN_ID[m - 1];
+        const monthName = BULAN_ID[m - 1];
         monthLabel.textContent = `${monthName} ${y}`;
       }
 
       const weekdaysEl = document.getElementById('calendar-weekdays-header');
       if (weekdaysEl) {
-        const daysOrder = state.lang === 'en'
-          ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-          : ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+        const daysOrder = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
         weekdaysEl.innerHTML = daysOrder.map(d => `<div>${d}</div>`).join('');
       }
 
@@ -3426,14 +3226,14 @@
         lapBtn.classList.add('hidden');
         lapsBox.classList.add('hidden');
         timerState.remainingSec = timerState.focusWorkMin * 60;
-        document.getElementById('timer-phase-label').textContent = `FOCUS • ${timerState.focusWorkMin} MIN`;
+        document.getElementById('timer-phase-label').textContent = `FOKUS • ${timerState.focusWorkMin} MNT`;
       } else if (mode === 'countdown') {
         focusCtrl.classList.add('hidden');
         cdCtrl.classList.remove('hidden');
         lapBtn.classList.add('hidden');
         lapsBox.classList.add('hidden');
         syncCountdownInputs();
-        document.getElementById('timer-phase-label').textContent = 'COUNTDOWN';
+        document.getElementById('timer-phase-label').textContent = 'HITUNG MUNDUR';
       } else {
         focusCtrl.classList.add('hidden');
         cdCtrl.classList.add('hidden');
@@ -3452,7 +3252,7 @@
       timerState.focusWorkMin = workMin;
       timerState.focusRestMin = restMin;
       timerState.remainingSec = workMin * 60;
-      document.getElementById('timer-phase-label').textContent = `FOCUS • ${workMin} MIN`;
+      document.getElementById('timer-phase-label').textContent = `FOKUS • ${workMin} MNT`;
       updateTimerDisplay();
     }
 
@@ -3506,7 +3306,7 @@
               saveState();
               renderTimerSummary();
             }
-            showToast(state.lang === 'en' ? 'Timer finished!' : 'Waktu timer selesai!', 'success');
+            showToast('Waktu timer selesai!', 'success');
           }
         }
       }, 1000);
@@ -3549,13 +3349,13 @@
     function renderTimerSummary() {
       const minEl = document.getElementById('focus-stat-minutes');
       const sesEl = document.getElementById('focus-stat-sessions');
-      if (minEl) minEl.textContent = `${state.focusStats.minutes} min`;
+      if (minEl) minEl.textContent = `${state.focusStats.minutes} mnt`;
       if (sesEl) sesEl.textContent = state.focusStats.sessions;
 
       const sel = document.getElementById('timer-task-select');
       if (sel) {
         const activeTasks = state.items.filter(i => !i.done && i.type === 'task');
-        sel.innerHTML = `<option value="">-- ${state.lang === 'en' ? 'No specific task' : 'Tanpa tugas spesifik'} --</option>` +
+        sel.innerHTML = `<option value="">-- ${'Tanpa tugas spesifik'} --</option>` +
           activeTasks.map(tk => `<option value="${tk.id}">${escapeHtml(tk.title)}</option>`).join('');
       }
     }
@@ -3565,7 +3365,7 @@
       // 7-day habit consistency strip
       const grid7 = document.getElementById('habit-7day-grid');
       if (grid7) {
-        const shortNames = state.lang === 'en' ? HARI_SHORT_EN : HARI_SHORT_ID;
+        const shortNames = HARI_SHORT_ID;
         let stripHtml = '', sum = 0;
         for (let offset = -6; offset <= 0; offset++) {
           const d = new Date();
@@ -3583,17 +3383,17 @@
             </div>`;
         }
         grid7.innerHTML = stripHtml;
-        document.getElementById('hb-summary').textContent = L(`Rata-rata 7 hari: ${Math.round(sum / 7)}%`, `7-day average: ${Math.round(sum / 7)}%`);
-        document.getElementById('hb-add').setAttribute('aria-label', L('Tambah kebiasaan', 'Add habit'));
+        document.getElementById('hb-summary').textContent = `Rata-rata 7 hari: ${Math.round(sum / 7)}%`;
+        document.getElementById('hb-add').setAttribute('aria-label', 'Tambah kebiasaan');
       }
 
       // Habits buckets
       const habContainer = document.getElementById('habits-buckets-container');
       if (habContainer) {
         const buckets = [
-          { key: 'morning', icon: 'sunrise', label: L('Pagi', 'Morning') },
-          { key: 'allday', icon: 'sun', label: L('Sepanjang hari', 'All day') },
-          { key: 'evening', icon: 'moon', label: L('Malam', 'Evening') }
+          { key: 'morning', icon: 'sunrise', label: 'Pagi' },
+          { key: 'allday', icon: 'sun', label: 'Sepanjang hari' },
+          { key: 'evening', icon: 'moon', label: 'Malam' }
         ];
         const todayStr = getLocalDateISO();
         habContainer.innerHTML = buckets.map(b => {
@@ -3602,11 +3402,11 @@
           return `
             <div class="rounded-3xl bg-pebble-card border border-pebble-border p-4">
               <h4 class="hb-group"><i data-lucide="${b.icon}"></i>${b.label}<span>${items.length ? `${doneCount}/${items.length}` : ''}</span></h4>
-              ${items.length === 0 ? `<p class="hb-empty">${L('Belum ada kebiasaan', 'No habits yet')}</p>` : items.map(h => {
+              ${items.length === 0 ? `<p class="hb-empty">${'Belum ada kebiasaan'}</p>` : items.map(h => {
                 const done = (h.doneDates || []).includes(todayStr);
                 return `
                   <div class="tk-row is-square ${done ? 'is-done' : ''}" ${swAttr('habits', h.id)}>
-                    <button type="button" class="tk-check" onclick="toggleHabitDate('${h.id}', '${todayStr}')" aria-pressed="${done}" aria-label="${L('Tandai kebiasaan', 'Toggle habit')}">
+                    <button type="button" class="tk-check" onclick="toggleHabitDate('${h.id}', '${todayStr}')" aria-pressed="${done}" aria-label="${'Tandai kebiasaan'}">
                       <span class="tk-box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
                     </button>
                     <div class="tk-body" style="padding-bottom:8px"><p class="tk-title"><span>${escapeHtml(h.title)}</span></p></div>
@@ -3654,14 +3454,14 @@
         supContainer.innerHTML = state.supplements.map(sup => {
           const taken = (sup.takenDates || []).includes(todayStr);
           return `
-          <div class="rounded-3xl bg-pebble-card border border-pebble-border p-4 flex items-center justify-between gap-3" ${swAttr('supplements', sup.id)}>
+          <div class="rounded-3xl bg-pebble-card border border-pebble-border p-4 flex items-center justify-between gap-3" style="flex-wrap: wrap" ${swAttr('supplements', sup.id)}>
             <div class="flex items-center gap-3">
               <button onclick="toggleSupplement('${sup.id}')" class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${taken ? 'bg-pebble-accent border-pebble-accent text-white' : 'border-pebble-muted'}">
                 ${taken ? '✓' : ''}
               </button>
               <div>
                 <h4 class="text-sm font-bold wrap-long ${taken ? 'line-through text-pebble-muted' : ''}">${escapeHtml(sup.name)}</h4>
-                <p class="text-xs text-pebble-muted">Sekali konsumsi: ${sup.doseAmount || 1} ${escapeHtml(sup.unit || 'tablet')} • ${sup.bucket}</p>
+                <p class="text-xs text-pebble-muted">Sekali konsumsi: ${sup.doseAmount || 1} ${escapeHtml(sup.unit || 'tablet')} • ${({ morning: 'pagi', evening: 'malam' })[sup.bucket] || 'sepanjang hari'}</p>
               </div>
             </div>
             <span class="flex items-center gap-1 shrink-0">
@@ -3731,7 +3531,7 @@
         document.getElementById('supplement-dose-amount').value = item?.doseAmount ?? 1;
         document.getElementById('supplement-unit').value = item?.unit || 'tablet';
       }
-      const label = type === 'habit' ? 'Kebiasaan' : type === 'selfcare' ? 'Langkah Self-care' : 'Suplemen';
+      const label = type === 'habit' ? 'Kebiasaan' : type === 'selfcare' ? 'Langkah Perawatan' : 'Suplemen';
       document.getElementById('health-modal-title').textContent = (item ? 'Edit ' : 'Tambah ') + label;
       document.getElementById('health-modal').classList.remove('hidden');
     }
@@ -3915,7 +3715,7 @@
           ${g.milestones.map((m, i) => `<label class="flex gap-2 min-w-0"><input type="checkbox" class="shrink-0 mt-0.5" ${m.done ? 'checked' : ''} onchange="toggleSub('goals','${g.id}','milestones',${i})"><span class="wrap-long">${escapeHtml(m.text)}</span></label>`).join('')}
           <div class="flex gap-2">
             <input id="subgoal-input-${g.id}" class="${INP}" placeholder="${t('goalMilestonePlaceholder')}" onkeydown="if(event.key==='Enter'){event.preventDefault();addMilestoneFromInput('${g.id}')}">
-            <button type="button" class="${BTN}" onclick="addMilestoneFromInput('${g.id}')">+add</button>
+            <button type="button" class="${BTN}" onclick="addMilestoneFromInput('${g.id}')">+ Tambah</button>
           </div>
           ${money ? `<div class="flex gap-2"><input id="dep-${g.id}" type="number" min="1" class="${INP}" placeholder="${t('goalCustomDepositPlaceholder')}"><button class="${BTN}" onclick="depositGoal('${g.id}')">${t('goalDepositBtn')}</button></div>`
             : `<button class="${BTN}" onclick="stepGoal('${g.id}')">+${g.stepPercent}%</button>`}
@@ -3927,7 +3727,7 @@
     const $ = id => document.getElementById(id);
     const INP = 'w-full min-w-0 rounded-xl bg-pebble-elevated border border-pebble-border px-3 py-1.5 text-xs';
     const BTN = 'px-3 py-1.5 rounded-xl bg-pebble-accent text-white text-xs font-semibold shrink-0';
-    const L = (id, en) => state.lang === 'en' ? en : id;
+    
     const uid = p => p + '-' + Date.now() + Math.random().toString(36).slice(2, 6);
     const find = (key, id) => state[key].find(x => x.id === id);
     const commit = () => { saveState(); renderAll(); };
@@ -3980,7 +3780,7 @@
     function saveCurrentMealToHistory() {
       const date = state.mealPlanDate || getLocalDateISO();
       const plan = getMealPlan(date);
-      if (!Object.values(plan).some(Boolean)) return showToast(L('Isi menu dulu', 'Fill in a meal first'));
+      if (!Object.values(plan).some(Boolean)) return showToast('Isi menu dulu');
       state.mealHistory = [{ id: uid('m'), date, ...plan }, ...state.mealHistory.filter(m => m.date !== date)];
       commit(); showToast(t('mealSavedToast'), 'success');
     }
@@ -4031,7 +3831,7 @@
       if (!box) return;
       const el = document.createElement('div');
       el.className = 'pointer-events-auto px-4 py-2 rounded-2xl bg-pebble-card border border-pebble-accent shadow-lg text-xs font-semibold flex items-center gap-2 animate-view';
-      el.innerHTML = `<span>${L('Dihapus', 'Deleted')}</span><button type="button" class="undo-btn">${L('Urungkan', 'Undo')}</button>`;
+      el.innerHTML = `<span>${'Dihapus'}</span><button type="button" class="undo-btn">${'Urungkan'}</button>`;
       el.querySelector('button').onclick = () => {
         el.remove();
         if (state[key].some(x => x.id === id)) return;
@@ -4082,8 +3882,8 @@
       if (sw.kind !== kind) {
         sw.kind = kind;
         sw.reveal.innerHTML = kind === 'edit'
-          ? `<i data-lucide="pencil"></i><span>${L('Edit', 'Edit')}</span>`
-          : `<i data-lucide="trash-2"></i><span>${L('Hapus', 'Delete')}</span>`;
+          ? `<i data-lucide="pencil"></i><span>${'Edit'}</span>`
+          : `<i data-lucide="trash-2"></i><span>${'Hapus'}</span>`;
         refreshIcons();
       }
       const gap = Math.max(0, Math.abs(sw.dx) - 6);
@@ -4129,7 +3929,7 @@
         <div class="flex gap-2"><h4 class="font-bold flex-1 wrap-long">${escapeHtml(n.title)}</h4><button onclick="togglePin('${n.id}')" class="${n.pinned ? '' : 'opacity-30'}">📌</button></div>
         <p class="wrap-long">${escapeHtml(n.body || '')}</p>
         ${(n.checklist || []).map((c, i) => `<label class="flex gap-2 min-w-0"><input type="checkbox" class="shrink-0 mt-0.5" ${c.done ? 'checked' : ''} onchange="toggleSub('notes','${n.id}','checklist',${i})"><span class="wrap-long">${escapeHtml(c.text)}</span></label>`).join('')}
-      </div>`).join('') || `<p class="text-xs text-pebble-muted col-span-full text-center py-6">${L('Belum ada catatan', 'No notes yet')}</p>`;
+      </div>`).join('') || `<p class="text-xs text-pebble-muted col-span-full text-center py-6">${'Belum ada catatan'}</p>`;
     }
     function togglePin(id) { const n = find('notes', id); n.pinned = !n.pinned; commit(); }
     let recorder = null, recTick = null;
@@ -4145,7 +3945,7 @@
           const r = new FileReader();
           r.onload = () => {
             state.voiceNotes.unshift({ id: uid('v'), date: new Date().toLocaleString(), audio: r.result });
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { showToast(L('Penyimpanan penuh, rekaman tidak tersimpan permanen', 'Storage full, recording not saved')); }
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { showToast('Penyimpanan penuh, rekaman tidak tersimpan permanen'); }
             renderVoiceNotes();
           };
           r.readAsDataURL(new Blob(chunks, { type: recorder.mimeType }));
@@ -4153,7 +3953,7 @@
         };
         recorder.start(); $('voice-rec-btn-label').textContent = t('stopRecordBtn');
         recTick = setInterval(() => $('voice-rec-timer').textContent = formatSecondsToHMS(++sec).slice(-5), 1000);
-      } catch (e) { recorder = null; showToast(L('Mikrofon tidak bisa diakses', 'Microphone unavailable')); }
+      } catch (e) { recorder = null; showToast('Mikrofon tidak bisa diakses'); }
     }
     let voiceCount = -1;
     function renderVoiceNotes() {
@@ -4187,7 +3987,7 @@
     }
     // Tugas: Pribadi/Kelompok. Kategori lama milik item yang diedit tetap dipertahankan.
     function setQaCategories(current) {
-      const labels = { personal: L('Pribadi', 'Personal'), group: L('Kelompok', 'Group'), work: L('Kerja', 'Work'), health: L('Kesehatan', 'Health') };
+      const labels = { personal: 'Pribadi', group: 'Kelompok', work: 'Kerja', health: 'Kesehatan', education: 'Belajar' };
       const cats = qaType === 'task' ? ['personal', 'group'] : ['personal', 'work', 'health'];
       const own = qaEditId && state.items.find(i => i.id === qaEditId)?.category;
       if (own && !cats.includes(own)) cats.push(own);
@@ -4206,7 +4006,7 @@
     function openEditNote(id) {
       const n = state.notes.find(x => x.id === id);
       if (!n) return;
-      resetQuickAdd(L('Edit Catatan', 'Edit Note'), { tabs: false });
+      resetQuickAdd('Edit Catatan', { tabs: false });
       qaNoteId = id;
       $('qa-title').value = n.title || '';
       $('qa-note-body').value = n.body || '';
@@ -4216,7 +4016,7 @@
     function openEditVision(id) {
       const c = state.visionCards.find(x => x.id === id);
       if (!c) return;
-      resetQuickAdd(L('Edit Visi', 'Edit Vision'), { tabs: false, extras: false });
+      resetQuickAdd('Edit Visi', { tabs: false, extras: false });
       qaVisionId = id;
       $('qa-title').value = c.title || '';
       $('qa-note-body').value = c.desc || '';
@@ -4231,7 +4031,7 @@
     function openEditItemModal(id) {
       const item = state.items.find(i => i.id === id);
       if (!item) return;
-      resetQuickAdd(isAgenda(item) ? L('Edit Agenda', 'Edit Event') : L('Edit Tugas', 'Edit Task'), { noteTab: false });
+      resetQuickAdd(isAgenda(item) ? 'Edit Agenda' : 'Edit Tugas', { noteTab: false });
       qaEditId = id;
       $('qa-title').value = item.title || '';
       $('qa-date').value = item.date || getLocalDateISO();
@@ -4308,7 +4108,7 @@
         cv.getContext('2d').drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 256, 256);
         draft.images = { ...(draft.images || {}), [draft.style]: cv.toDataURL('image/webp', 0.85) };
         renderPickers();
-      } catch (err) { showToast(L('Gambar tidak bisa dibaca', 'Could not read that image')); }
+      } catch (err) { showToast('Gambar tidak bisa dibaca'); }
     }
     function removeAvatarImage() {
       if (!draft.images) return;
@@ -4324,19 +4124,18 @@
     // ==================== PERINTAH SUARA ====================
     let recog = null;
     function openAiVoiceModal() {
-      const ex = state.lang === 'en' ? ['Remind me to drink water at 15:00', 'Buy eggs', 'Habit morning walk', 'Note project idea']
-        : ['Ingatkan minum air jam 15.00', 'Beli telur', 'Kebiasaan jalan pagi', 'Catat ide proyek'];
+      const ex = ['Ingatkan minum air jam 15.00', 'Beli telur', 'Kebiasaan jalan pagi', 'Catat ide proyek'];
       $('ai-example-chips').innerHTML = ex.map(x => `<button type="button" class="${INP} !w-auto" onclick="runCommand('${x}')">${x}</button>`).join('');
       show('ai-voice-result-card', false); show('ai-voice-modal', true);
     }
     function closeAiVoiceModal() { recog?.abort(); show('ai-voice-modal', false); }
     function toggleAiVoiceListening() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return showToast(L('Browser ini belum mendukung suara, ketik saja', 'Voice not supported, please type'));
+      if (!SR) return showToast('Browser ini belum mendukung suara, ketik saja');
       if (recog) return recog.stop();
-      recog = new SR(); recog.lang = L('id-ID', 'en-US');
+      recog = new SR(); recog.lang = 'id-ID';
       recog.onresult = e => runCommand(e.results[0][0].transcript);
-      recog.onerror = () => showToast(L('Suara tidak tertangkap', 'Could not hear you'));
+      recog.onerror = () => showToast('Suara tidak tertangkap');
       recog.onend = () => { recog = null; $('ai-voice-status').textContent = t('aiVoiceReady'); };
       recog.start(); $('ai-voice-status').textContent = t('aiVoiceListening');
     }
@@ -4444,7 +4243,7 @@
       a.items.forEach(i => lines.push(`${i.done ? '✅' : '⬜'} ${i.time ? i.time.slice(0, 5) + ' ' : ''}${i.title}`));
       const pendingHealth = [
         ...a.habits.filter(h => !h.done).map(h => 'Habit: ' + h.title),
-        ...a.selfcare.filter(h => !h.done).map(h => 'Self-care: ' + h.title),
+        ...a.selfcare.filter(h => !h.done).map(h => 'Perawatan: ' + h.title),
         ...a.supplements.filter(h => !h.taken).map(h => 'Suplemen: ' + h.name)
       ];
       if (a.deadlineTasks && a.deadlineTasks.length) {
@@ -4497,8 +4296,8 @@
         if (manual) showToast('Agenda tersinkron ke Ode', 'success');
         return true;
       } catch (e) {
-        if (status) status.textContent = 'Status sinkron: gagal (pastikan sudah di-deploy ke Netlify)';
-        if (manual) showToast('Sinkron gagal. Pastikan versi ini sudah di-deploy ke Netlify.');
+        if (status) status.textContent = 'Status sinkron: gagal (pastikan sudah dipasang di Netlify)';
+        if (manual) showToast('Sinkron gagal. Pastikan versi ini sudah dipasang di Netlify.');
         return false;
       }
     }
@@ -4530,12 +4329,12 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
         state = loadState(); applyTheme(); applyTranslations(); closeBackupModal();
         switchMainPillar(state.activePillar, state.activeSubTabs[state.activePillar]);
-        showToast(L('Data berhasil diimpor', 'Data imported'), 'success');
-      } catch (err) { showToast(L('File backup tidak valid', 'Invalid backup file')); }
+        showToast('Data berhasil diimpor', 'success');
+      } catch (err) { showToast('File backup tidak valid'); }
       e.target.value = '';
     }
     async function requestMicrophonePermission() {
-      try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(x => x.stop()); } catch (e) { showToast(L('Izin mikrofon ditolak', 'Microphone denied')); }
+      try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(x => x.stop()); } catch (e) { showToast('Izin mikrofon ditolak'); }
       refreshPermissions();
     }
     async function requestNotificationPermission() { try { await Notification.requestPermission(); } catch (e) {} refreshPermissions(); }
@@ -4563,7 +4362,7 @@
       renderNotesView();
       renderVoiceNotes();
       renderVisionBoard();
-      document.querySelectorAll('.sw-hint').forEach(p => p.textContent = L('Geser ke kanan untuk edit, ke kiri untuk hapus', 'Swipe right to edit, left to delete'));
+      document.querySelectorAll('.sw-hint').forEach(p => p.textContent = 'Geser ke kanan untuk edit, ke kiri untuk hapus');
       refreshIcons();
     }
 

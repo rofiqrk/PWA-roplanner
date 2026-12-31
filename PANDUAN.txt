@@ -80,3 +80,4 @@ PEMBARUAN 31 DESEMBER 2026
 - Catatan dan Papan Visi bisa diedit dengan geser ke kanan.
 - Tampilan konsistensi kebiasaan dirapikan; ikon Dashboard diganti.
 - Font aplikasi diganti ke Archivo dengan ukuran dan ketebalan yang lebih tegas; tulisan roplanner tetap.
+- Aplikasi kini berbahasa Indonesia saja; warna mode terang dan gelap dirapikan.
